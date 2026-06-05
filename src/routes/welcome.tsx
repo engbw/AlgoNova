@@ -178,17 +178,23 @@ function WelcomePage() {
         </div>
 
         {/* RIGHT — illustration */}
-        <div className="relative hidden lg:flex items-center justify-center p-12 order-1 lg:order-2 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-primary opacity-95" />
-          <div className="absolute inset-0 bg-gradient-hero opacity-60" />
-          <BrainIllustration />
+        <div className="relative hidden lg:flex items-center justify-center p-12 order-1 lg:order-2">
+          <img
+            src={welcomeIllustration.url}
+            alt="Student learning algorithms on a laptop"
+            className="w-full max-w-lg h-auto object-contain"
+          />
         </div>
 
         {/* Mobile illustration */}
-        <div className="lg:hidden order-1 relative bg-gradient-primary p-8 pt-20 pb-12 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-hero opacity-50" />
-          <div className="relative h-48"><BrainIllustration small /></div>
+        <div className="lg:hidden order-1 px-6 pt-10">
+          <img
+            src={welcomeIllustration.url}
+            alt="Student learning algorithms on a laptop"
+            className="mx-auto w-full max-w-xs h-auto object-contain"
+          />
         </div>
+
       </div>
     </div>
   );

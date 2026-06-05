@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowRight, Brain, Network, Cpu, Zap } from "lucide-react";
+import welcomeIllustration from "@/assets/welcome-illustration.jpg.asset.json";
+
+
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({

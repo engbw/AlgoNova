@@ -82,6 +82,10 @@ function RootComponent() {
   const theme = useAppStore((s) => s.theme);
 
   useEffect(() => {
+    void useAppStore.persist.rehydrate();
+  }, []);
+
+  useEffect(() => {
     if (typeof document !== "undefined") {
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.documentElement.lang = lang;

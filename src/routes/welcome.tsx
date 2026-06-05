@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowRight, Brain, Network, Cpu, Zap } from "lucide-react";
+import welcomeIllustration from "@/assets/welcome-illustration.jpg.asset.json";
+
+
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -175,61 +178,25 @@ function WelcomePage() {
         </div>
 
         {/* RIGHT — illustration */}
-        <div className="relative hidden lg:flex items-center justify-center p-12 order-1 lg:order-2 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-primary opacity-95" />
-          <div className="absolute inset-0 bg-gradient-hero opacity-60" />
-          <BrainIllustration />
+        <div className="relative hidden lg:flex items-center justify-center p-12 order-1 lg:order-2">
+          <img
+            src={welcomeIllustration.url}
+            alt="Student learning algorithms on a laptop"
+            className="w-full max-w-lg h-auto object-contain"
+          />
         </div>
 
         {/* Mobile illustration */}
-        <div className="lg:hidden order-1 relative bg-gradient-primary p-8 pt-20 pb-12 overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-hero opacity-50" />
-          <div className="relative h-48"><BrainIllustration small /></div>
+        <div className="lg:hidden order-1 px-6 pt-10">
+          <img
+            src={welcomeIllustration.url}
+            alt="Student learning algorithms on a laptop"
+            className="mx-auto w-full max-w-xs h-auto object-contain"
+          />
         </div>
+
       </div>
     </div>
   );
 }
 
-function BrainIllustration({ small = false }: { small?: boolean }) {
-  const nodes = [
-    { x: 50, y: 30, r: 6 }, { x: 25, y: 50, r: 5 }, { x: 75, y: 50, r: 5 },
-    { x: 15, y: 75, r: 4 }, { x: 40, y: 80, r: 4 }, { x: 60, y: 80, r: 4 }, { x: 85, y: 75, r: 4 },
-    { x: 30, y: 20, r: 3 }, { x: 70, y: 20, r: 3 },
-  ];
-  const edges: [number, number][] = [
-    [0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [0, 7], [0, 8], [4, 5],
-  ];
-  return (
-    <svg viewBox="0 0 100 100" className={`relative z-10 ${small ? "w-full h-full" : "w-full max-w-lg"} drop-shadow-2xl`}>
-      <defs>
-        <radialGradient id="nodeGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-          <stop offset="100%" stopColor="#E9D5FF" stopOpacity="0.6" />
-        </radialGradient>
-      </defs>
-      {edges.map(([a, b], i) => (
-        <motion.line
-          key={i}
-          x1={nodes[a].x} y1={nodes[a].y} x2={nodes[b].x} y2={nodes[b].y}
-          stroke="white" strokeOpacity="0.6" strokeWidth="0.4"
-          initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-          transition={{ duration: 1.4, delay: i * 0.08, repeat: Infinity, repeatType: "reverse", repeatDelay: 2 }}
-        />
-      ))}
-      {nodes.map((n, i) => (
-        <motion.circle
-          key={i} cx={n.x} cy={n.y} r={n.r}
-          fill="url(#nodeGrad)" stroke="white" strokeWidth="0.3"
-          animate={{ scale: [1, 1.15, 1] }}
-          transition={{ duration: 2.5 + (i % 3) * 0.4, repeat: Infinity, delay: i * 0.2 }}
-          style={{ transformOrigin: `${n.x}px ${n.y}px` }}
-        />
-      ))}
-      <motion.text x="50" y="55" textAnchor="middle" fill="white" fontSize="3.5" fontWeight="700" fontFamily="Space Grotesk" opacity={0.9}
-        animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 3, repeat: Infinity }}>
-        ALGO · NOVA
-      </motion.text>
-    </svg>
-  );
-}

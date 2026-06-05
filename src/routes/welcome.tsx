@@ -88,9 +88,9 @@ function WelcomePage() {
         {lang === "en" ? "العربية" : "English"}
       </button>
 
-      <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="grid min-h-screen md:grid-cols-2">
         {/* LEFT — auth */}
-        <div className="flex items-center justify-center p-6 sm:p-12 order-2 lg:order-1">
+        <div className="flex items-center justify-center p-6 sm:p-12 order-2 md:order-1">
           <div className="w-full max-w-md">
             <AnimatePresence mode="wait">
               {mode === "intro" && (

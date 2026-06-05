@@ -156,7 +156,7 @@ export const useAppStore = create<State>()(
         }
       },
     }),
-    { name: "algonova:state" },
+    { name: "algonova:state", skipHydration: true },
   ),
 );
 

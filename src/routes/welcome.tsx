@@ -178,11 +178,11 @@ function WelcomePage() {
         </div>
 
         {/* RIGHT — illustration */}
-        <div className="relative hidden lg:flex items-center justify-center p-12 order-1 lg:order-2">
+        <div className="relative hidden lg:flex items-center justify-center p-8 order-1 lg:order-2">
           <img
             src={welcomeIllustration.url}
             alt="Student learning algorithms on a laptop"
-            className="w-full max-w-lg h-auto object-contain"
+            className="w-full max-w-2xl h-auto object-contain"
           />
         </div>
 
@@ -191,7 +191,7 @@ function WelcomePage() {
           <img
             src={welcomeIllustration.url}
             alt="Student learning algorithms on a laptop"
-            className="mx-auto w-full max-w-xs h-auto object-contain"
+            className="mx-auto w-full max-w-sm h-auto object-contain"
           />
         </div>
 

@@ -1,0 +1,127 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { useState, useMemo } from "react";
+import { motion } from "framer-motion";
+import { AppShell } from "@/components/AppShell";
+import { AuthGuard } from "@/components/AuthGuard";
+import { ALGORITHMS, type Category } from "@/lib/algorithms";
+import { Search, Lock, Sparkles } from "lucide-react";
+import { useAppStore } from "@/lib/store";
+
+export const Route = createFileRoute("/algorithms/")({
+  head: () => ({ meta: [{ title: "Algorithms — AlgoNova" }] }),
+  component: () => (
+    <AuthGuard>
+      <AppShell><AlgosIndex /></AppShell>
+    </AuthGuard>
+  ),
+});
+
+const CATEGORIES: { key: "all" | Category; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "foundations", label: "Foundations" },
+  { key: "data-structures", label: "Data Structures" },
+  { key: "sorting", label: "Sorting" },
+  { key: "searching", label: "Searching" },
+  { key: "graph", label: "Graphs" },
+  { key: "ai", label: "AI" },
+  { key: "security", label: "Security" },
+];
+
+function AlgosIndex() {
+  const { i18n } = useTranslation();
+  const lang = i18n.language as "en" | "ar";
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState<"all" | Category>("all");
+  const completed = useAppStore((s) => s.completedLessons);
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return ALGORITHMS.filter((a) => {
+      if (cat !== "all" && a.category !== cat) return false;
+      if (!needle) return true;
+      return a.name.en.toLowerCase().includes(needle) || a.name.ar.includes(needle) || a.category.includes(needle);
+    });
+  }, [q, cat]);
+
+  return (
+    <div>
+      <div className="mb-6">
+        <h1 className="font-display text-4xl font-bold"><span className="gradient-text">Algorithms</span></h1>
+        <p className="mt-2 text-muted-foreground">Explore interactive lessons. Click any algorithm to dive in.</p>
+      </div>
+
+      <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 glass border-b border-border/60 mb-6">
+        <div className="relative">
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search by name, category…"
+            className="w-full h-11 rounded-2xl bg-card border border-border ps-10 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {CATEGORIES.map((c) => (
+            <button key={c.key} onClick={() => setCat(c.key)}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                cat === c.key ? "bg-gradient-primary text-primary-foreground shadow-glow" : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="text-center py-20 text-muted-foreground">No algorithms match your search.</div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {filtered.map((a, i) => {
+          const isDone = completed.includes(a.slug);
+          const interactive = a.hasFullPage;
+          return (
+            <motion.div key={a.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
+              <Link to="/algorithms/$slug" params={{ slug: a.slug }}
+                className="group block h-full relative overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-card hover:shadow-glow hover:border-primary/40 transition">
+                <div className="absolute -top-12 -end-12 h-32 w-32 rounded-full bg-gradient-primary opacity-0 group-hover:opacity-15 blur-2xl transition" />
+                <div className="relative flex items-start justify-between gap-3">
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {a.category}
+                  </div>
+                  <DifficultyBadge d={a.difficulty} />
+                </div>
+                <h3 className="relative mt-3 font-display text-lg font-bold">{a.name[lang]}</h3>
+                <p className="relative mt-1.5 text-sm text-muted-foreground line-clamp-2">{a.summary[lang]}</p>
+                <div className="relative mt-4 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-primary">+{a.xp} XP</span>
+                  {isDone ? (
+                    <span className="text-emerald-500 font-semibold">✓ Completed</span>
+                  ) : interactive ? (
+                    <span className="inline-flex items-center gap-1 text-primary font-semibold">
+                      <Sparkles className="h-3 w-3" /> Interactive
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
+                      <Lock className="h-3 w-3" /> Preview
+                    </span>
+                  )}
+                </div>
+              </Link>
+            </motion.div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function DifficultyBadge({ d }: { d: "easy" | "medium" | "hard" }) {
+  const colors = {
+    easy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    hard: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  } as const;
+  return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${colors[d]}`}>{d}</span>;
+}

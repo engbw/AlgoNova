@@ -88,9 +88,9 @@ function WelcomePage() {
         {lang === "en" ? "العربية" : "English"}
       </button>
 
-      <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="grid min-h-screen md:grid-cols-2">
         {/* LEFT — auth */}
-        <div className="flex items-center justify-center p-6 sm:p-12 order-2 lg:order-1">
+        <div className="flex items-center justify-center p-6 sm:p-12 order-2 md:order-1">
           <div className="w-full max-w-md">
             <AnimatePresence mode="wait">
               {mode === "intro" && (
@@ -178,7 +178,10 @@ function WelcomePage() {
         </div>
 
         {/* RIGHT — illustration */}
-        <div className="relative hidden lg:flex items-center justify-center p-8 order-1 lg:order-2">
+        <div
+          className="relative hidden md:flex items-center justify-center p-8 order-1 md:order-2"
+          style={{ backgroundColor: "#F3F0FF" }}
+        >
           <img
             src={welcomeIllustration.url}
             alt="Student learning algorithms on a laptop"
@@ -187,7 +190,10 @@ function WelcomePage() {
         </div>
 
         {/* Mobile illustration */}
-        <div className="lg:hidden order-1 px-6 pt-10">
+        <div
+          className="md:hidden order-1 px-6 py-8 flex justify-center"
+          style={{ backgroundColor: "#F3F0FF" }}
+        >
           <img
             src={welcomeIllustration.url}
             alt="Student learning algorithms on a laptop"

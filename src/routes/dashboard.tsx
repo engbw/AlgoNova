@@ -1,0 +1,152 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { useAppStore, getLevel } from "@/lib/store";
+import { AppShell } from "@/components/AppShell";
+import { AuthGuard } from "@/components/AuthGuard";
+import { motion } from "framer-motion";
+import { ALGORITHMS } from "@/lib/algorithms";
+import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip } from "recharts";
+import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2 } from "lucide-react";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({ meta: [{ title: "Dashboard — AlgoNova" }] }),
+  component: () => (
+    <AuthGuard>
+      <AppShell><Dashboard /></AppShell>
+    </AuthGuard>
+  ),
+});
+
+function Dashboard() {
+  const { t, i18n } = useTranslation();
+  const user = useAppStore((s) => s.user)!;
+  const completedLessons = useAppStore((s) => s.completedLessons);
+  const passedQuizzes = useAppStore((s) => s.passedQuizzes);
+  const solvedChallenges = useAppStore((s) => s.solvedChallenges);
+  const lvl = getLevel(user.xp);
+  const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
+
+  const lang = i18n.language as "en" | "ar";
+  const continueAlgo = ALGORITHMS.find((a) => !completedLessons.includes(a.slug)) || ALGORITHMS[0];
+
+  const weeklyData = [
+    { day: "Mon", xp: 40 }, { day: "Tue", xp: 80 }, { day: "Wed", xp: 60 },
+    { day: "Thu", xp: 120 }, { day: "Fri", xp: 90 }, { day: "Sat", xp: 50 }, { day: "Sun", xp: 30 },
+  ];
+
+  const phases = [
+    { name: "Foundations", total: 4, done: ALGORITHMS.filter(a => a.category === "foundations" && completedLessons.includes(a.slug)).length },
+    { name: "Data Structures", total: 6, done: ALGORITHMS.filter(a => a.category === "data-structures" && completedLessons.includes(a.slug)).length },
+    { name: "Algorithms", total: 7, done: ALGORITHMS.filter(a => ["sorting", "searching", "graph"].includes(a.category) && completedLessons.includes(a.slug)).length },
+    { name: "Specialization", total: 4, done: ALGORITHMS.filter(a => a.specialization !== "all" && completedLessons.includes(a.slug)).length },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Welcome banner */}
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-3xl bg-gradient-primary p-6 sm:p-8 text-primary-foreground shadow-glow">
+        <div className="absolute inset-0 bg-gradient-hero opacity-40" />
+        <div className="relative flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <p className="text-sm opacity-90">{t("helloName")} 👋</p>
+            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold">{user.name}</h1>
+            {user.specialization && (
+              <p className="mt-2 text-sm opacity-90 capitalize">{t(user.specialization)}</p>
+            )}
+          </div>
+          {user.role === "student" && (
+            <div className="text-end min-w-[200px]">
+              <div className="text-xs uppercase tracking-wider opacity-80">{t(lvl.key)}</div>
+              <div className="text-3xl font-display font-bold">{user.xp} XP</div>
+              <div className="mt-2 h-2 w-48 rounded-full bg-white/20 overflow-hidden">
+                <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1 }}
+                  className="h-full bg-white rounded-full" />
+              </div>
+            </div>
+          )}
+        </div>
+      </motion.div>
+
+      {/* Stat cards */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard icon={BookOpen} label={t("lessonsCompleted")} value={completedLessons.length} accent="text-violet-500" />
+        <StatCard icon={CheckCircle2} label={t("quizzesPassed")} value={passedQuizzes.length} accent="text-emerald-500" />
+        <StatCard icon={Trophy} label={t("challengesSolved")} value={solvedChallenges.length} accent="text-amber-500" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Continue learning */}
+        <Link to="/algorithms/$slug" params={{ slug: continueAlgo.slug }}
+          className="lg:col-span-2 group relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card hover:shadow-glow transition">
+          <div className="absolute -top-16 -end-16 h-48 w-48 rounded-full bg-gradient-primary opacity-10 blur-3xl group-hover:opacity-20 transition" />
+          <div className="relative">
+            <div className="text-xs font-semibold uppercase tracking-wider text-primary">{t("continueLearning")}</div>
+            <h3 className="mt-2 font-display text-2xl font-bold">{continueAlgo.name[lang]}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">{continueAlgo.summary[lang]}</p>
+            <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              Continue <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
+            </div>
+          </div>
+        </Link>
+
+        {/* Streak */}
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+          <div className="flex items-center gap-2">
+            <Flame className="h-5 w-5 text-amber-500" />
+            <span className="font-semibold">Streak</span>
+          </div>
+          <div className="mt-3 font-display text-4xl font-bold gradient-text">1 day</div>
+          <p className="mt-1 text-xs text-muted-foreground">Come back tomorrow to grow your streak</p>
+        </div>
+      </div>
+
+      {/* Phase progress + weekly */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+          <h3 className="font-display text-lg font-bold mb-4">{t("overallProgress")}</h3>
+          <div className="space-y-4">
+            {phases.map((p) => {
+              const pct = (p.done / p.total) * 100;
+              return (
+                <div key={p.name}>
+                  <div className="flex justify-between text-sm mb-1.5">
+                    <span className="font-semibold">{p.name}</span>
+                    <span className="text-muted-foreground">{p.done}/{p.total}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted overflow-hidden">
+                    <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8 }}
+                      className="h-full bg-gradient-primary rounded-full" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+          <h3 className="font-display text-lg font-bold mb-4">{t("weeklyActivity")}</h3>
+          <div className="h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={weeklyData}>
+                <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={12} />
+                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }} />
+                <Bar dataKey="xp" fill="var(--primary)" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ icon: Icon, label, value, accent }: { icon: any; label: string; value: number; accent: string }) {
+  return (
+    <motion.div whileHover={{ y: -2 }} className="rounded-3xl border border-border bg-card p-5 shadow-card">
+      <Icon className={`h-6 w-6 ${accent}`} />
+      <div className="mt-3 font-display text-3xl font-bold">{value}</div>
+      <div className="text-xs text-muted-foreground mt-1">{label}</div>
+    </motion.div>
+  );
+}

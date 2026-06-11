@@ -193,8 +193,8 @@ function WelcomePage() {
                     <Label>{t("password")}</Label>
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
                   </div>
-                  <Button type="submit" className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
-                    {t("signUp")}
+                  <Button type="submit" disabled={submitting} className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
+                    {submitting ? "Creating account…" : t("signUp")}
                   </Button>
                 </motion.form>
               )}

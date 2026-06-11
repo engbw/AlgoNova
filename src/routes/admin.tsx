@@ -7,6 +7,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { ALGORITHMS } from "@/lib/algorithms";
 import { Users, BookOpen, TrendingUp, CheckCircle2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — AlgoNova" }] }),
@@ -18,13 +19,16 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminDashboard() {
-  const [users, setUsers] = useState<{ email: string; name: string; id: string }[]>([]);
+  const [users, setUsers] = useState<{ email: string; name: string; id: string; xp: number }[]>([]);
 
   useEffect(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem("algonova:users") || "{}");
-      setUsers(Object.entries(raw).map(([email, v]: any) => ({ email, name: v.name, id: v.id })));
-    } catch { /* noop */ }
+    void supabase
+      .from("profiles")
+      .select("id, name, email, xp")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (data) setUsers(data.map((u) => ({ id: u.id, name: u.name, email: u.email ?? "", xp: u.xp })));
+      });
   }, []);
 
   const topAlgos = ALGORITHMS.slice(0, 6).map((a) => ({ name: a.name.en.split(" ")[0], views: Math.floor(Math.random() * 200) + 50 }));
@@ -74,13 +78,14 @@ function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
-                  <th className="py-2">Name</th><th className="py-2">Email</th>
+                  <th className="py-2">Name</th><th className="py-2">Email</th><th className="py-2 text-right">XP</th>
                 </tr></thead>
                 <tbody>
                   {users.map((u) => (
                     <tr key={u.id} className="border-b border-border last:border-0">
                       <td className="py-3 font-semibold">{u.name}</td>
                       <td className="py-3 text-muted-foreground">{u.email}</td>
+                      <td className="py-3 text-right font-mono text-primary">{u.xp}</td>
                     </tr>
                   ))}
                 </tbody>

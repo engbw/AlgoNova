@@ -28,8 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const lvl = user ? getLevel(user.xp) : null;
   const isAdmin = user?.role === "admin";
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate({ to: "/welcome" });
   }
 

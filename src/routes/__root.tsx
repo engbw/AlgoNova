@@ -13,6 +13,7 @@ import { I18nextProvider } from "react-i18next";
 import appCss from "../styles.css?url";
 import i18n from "../lib/i18n";
 import { useAppStore } from "../lib/store";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -80,10 +81,18 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const lang = useAppStore((s) => s.lang);
   const theme = useAppStore((s) => s.theme);
+  const hydrateFromSession = useAppStore((s) => s.hydrateFromSession);
 
   useEffect(() => {
     void useAppStore.persist.rehydrate();
-  }, []);
+    void hydrateFromSession();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        void hydrateFromSession();
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [hydrateFromSession]);
 
   useEffect(() => {
     if (typeof document !== "undefined") {

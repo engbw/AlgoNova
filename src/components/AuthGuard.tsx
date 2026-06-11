@@ -4,9 +4,11 @@ import { useAppStore } from "@/lib/store";
 
 export function AuthGuard({ children, allowGuest = true, adminOnly = false }: { children: ReactNode; allowGuest?: boolean; adminOnly?: boolean }) {
   const user = useAppStore((s) => s.user);
+  const authLoading = useAppStore((s) => s.authLoading);
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (authLoading) return;
     if (!user) {
       navigate({ to: "/welcome" });
       return;
@@ -22,8 +24,15 @@ export function AuthGuard({ children, allowGuest = true, adminOnly = false }: { 
     if (user.role === "student" && !user.onboarded) {
       navigate({ to: "/onboarding" });
     }
-  }, [user, navigate, allowGuest, adminOnly]);
+  }, [user, authLoading, navigate, allowGuest, adminOnly]);
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="h-10 w-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
   if (!user) return null;
   if (adminOnly && user.role !== "admin") return null;
   return <>{children}</>;

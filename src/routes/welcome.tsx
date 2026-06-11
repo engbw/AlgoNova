@@ -30,13 +30,15 @@ function WelcomePage() {
   const lang = useAppStore((s) => s.lang);
   const setLang = useAppStore((s) => s.setLang);
   const user = useAppStore((s) => s.user);
-  const login = useAppStore((s) => s.login);
-  const register = useAppStore((s) => s.register);
+  const signIn = useAppStore((s) => s.signIn);
+  const signUp = useAppStore((s) => s.signUp);
+  const signInGoogle = useAppStore((s) => s.signInGoogle);
   const loginGuest = useAppStore((s) => s.loginGuest);
   const [mode, setMode] = useState<Mode>("intro");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (i18n.language !== lang) i18n.changeLanguage(lang);
@@ -55,27 +57,35 @@ function WelcomePage() {
     }
   }, [user, navigate]);
 
-  function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    const res = login(email, password);
+    setSubmitting(true);
+    const res = await signIn(email, password);
+    setSubmitting(false);
     if (!res.ok) {
       toast.error(res.error || "Login failed");
       return;
     }
     toast.success("Welcome back!");
-    if (res.role === "admin") navigate({ to: "/admin" });
-    else navigate({ to: "/dashboard" });
   }
 
-  function handleRegister(e: React.FormEvent) {
+  async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    const res = register(name, email, password);
+    setSubmitting(true);
+    const res = await signUp(name, email, password);
+    setSubmitting(false);
     if (!res.ok) {
       toast.error(res.error || "Registration failed");
       return;
     }
     toast.success("Account created!");
-    navigate({ to: "/onboarding" });
+  }
+
+  async function handleGoogle() {
+    setSubmitting(true);
+    const res = await signInGoogle();
+    setSubmitting(false);
+    if (!res.ok) toast.error(res.error || "Google sign-in failed");
   }
 
   return (

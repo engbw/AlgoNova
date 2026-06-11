@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Specialization = "se" | "ai" | "cs" | "gd";
 export type Role = "admin" | "student" | "guest";
@@ -14,137 +15,210 @@ export interface User {
   level?: "beginner" | "intermediate" | "advanced";
   xp: number;
   onboarded: boolean;
-  createdAt: number;
 }
 
 interface State {
   user: User | null;
+  authLoading: boolean;
   lang: Lang;
   theme: "light" | "dark";
   completedLessons: string[];
   passedQuizzes: string[];
   solvedChallenges: string[];
 
-  login: (email: string, password: string) => { ok: boolean; error?: string; role?: Role };
-  register: (name: string, email: string, password: string) => { ok: boolean; error?: string };
+  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signInGoogle: () => Promise<{ ok: boolean; error?: string }>;
   loginGuest: () => void;
-  logout: () => void;
-  setSpecialization: (s: Specialization) => void;
-  setLevel: (l: User["level"]) => void;
-  completeOnboarding: () => void;
-  addXP: (amount: number) => void;
-  markLessonComplete: (slug: string) => void;
-  markQuizPassed: (slug: string) => void;
-  markChallengeSolved: (slug: string) => void;
+  logout: () => Promise<void>;
+  hydrateFromSession: () => Promise<void>;
+
+  setSpecialization: (s: Specialization) => Promise<void>;
+  setLevel: (l: User["level"]) => Promise<void>;
+  completeOnboarding: () => Promise<void>;
+  addXP: (amount: number) => Promise<void>;
+  markLessonComplete: (slug: string) => Promise<void>;
+  markQuizPassed: (slug: string) => Promise<void>;
+  markChallengeSolved: (slug: string) => Promise<void>;
+
   setLang: (l: Lang) => void;
   setTheme: (t: "light" | "dark") => void;
 }
 
-const ADMIN_EMAIL = "Admin@gmail.com";
-const ADMIN_PASSWORD = "@DMIN@dmin";
-
-// Simple "user db" in localStorage for demo. Real backend can replace this.
-function readUsers(): Record<string, { name: string; password: string; id: string }> {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(localStorage.getItem("algonova:users") || "{}");
-  } catch {
-    return {};
-  }
-}
-function writeUsers(u: Record<string, { name: string; password: string; id: string }>) {
-  localStorage.setItem("algonova:users", JSON.stringify(u));
+async function loadProfile(userId: string, email: string | undefined) {
+  const [{ data: profile }, { data: roles }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", userId),
+  ]);
+  const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+  const role: Role = isAdmin ? "admin" : "student";
+  return {
+    user: {
+      id: userId,
+      name: profile?.name || email?.split("@")[0] || "",
+      email: profile?.email || email || "",
+      role,
+      specialization: (profile?.specialization as Specialization | null) ?? undefined,
+      level: (profile?.level as User["level"]) ?? undefined,
+      xp: profile?.xp ?? 0,
+      onboarded: profile?.onboarded ?? (isAdmin ? true : false),
+    } as User,
+    completedLessons: profile?.completed_lessons ?? [],
+    passedQuizzes: profile?.passed_quizzes ?? [],
+    solvedChallenges: profile?.solved_challenges ?? [],
+  };
 }
 
 export const useAppStore = create<State>()(
   persist(
     (set, get) => ({
       user: null,
+      authLoading: true,
       lang: "en",
       theme: "light",
       completedLessons: [],
       passedQuizzes: [],
       solvedChallenges: [],
 
-      login: (email, password) => {
-        if (email.trim() === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-          set({
-            user: {
-              id: "admin",
-              name: "Administrator",
-              email: ADMIN_EMAIL,
-              role: "admin",
-              xp: 0,
-              onboarded: true,
-              createdAt: Date.now(),
-            },
-          });
-          return { ok: true, role: "admin" };
+      hydrateFromSession: async () => {
+        const { data } = await supabase.auth.getSession();
+        const session = data.session;
+        if (!session?.user) {
+          if (get().user?.role !== "guest") {
+            set({ user: null, completedLessons: [], passedQuizzes: [], solvedChallenges: [] });
+          }
+          set({ authLoading: false });
+          return;
         }
-        const users = readUsers();
-        const rec = users[email.trim().toLowerCase()];
-        if (!rec) return { ok: false, error: "No account found with that email." };
-        if (rec.password !== password) return { ok: false, error: "Incorrect password." };
-        set({
-          user: {
-            id: rec.id,
-            name: rec.name,
-            email: email.trim().toLowerCase(),
-            role: "student",
-            xp: get().user?.xp ?? 0,
-            onboarded: get().user?.onboarded ?? false,
-            specialization: get().user?.specialization,
-            level: get().user?.level,
-            createdAt: Date.now(),
-          },
-        });
-        return { ok: true, role: "student" };
+        const loaded = await loadProfile(session.user.id, session.user.email);
+        set({ ...loaded, authLoading: false });
       },
 
-      register: (name, email, password) => {
-        const key = email.trim().toLowerCase();
-        if (!key || !password || !name) return { ok: false, error: "All fields are required." };
+      signIn: async (email, password) => {
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) return { ok: false, error: error.message };
+        await get().hydrateFromSession();
+        return { ok: true };
+      },
+
+      signUp: async (name, email, password) => {
+        if (!name || !email || !password) return { ok: false, error: "All fields are required." };
         if (password.length < 6) return { ok: false, error: "Password must be at least 6 characters." };
-        const users = readUsers();
-        if (users[key]) return { ok: false, error: "An account already exists with that email." };
-        const id = crypto.randomUUID();
-        users[key] = { name, password, id };
-        writeUsers(users);
-        set({
-          user: { id, name, email: key, role: "student", xp: 0, onboarded: false, createdAt: Date.now() },
-          completedLessons: [],
-          passedQuizzes: [],
-          solvedChallenges: [],
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { name },
+            emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
+          },
         });
+        if (error) return { ok: false, error: error.message };
+        if (!data.session) {
+          return { ok: false, error: "Check your email to confirm your account, then sign in." };
+        }
+        await get().hydrateFromSession();
+        return { ok: true };
+      },
+
+      signInGoogle: async () => {
+        const { lovable } = await import("@/integrations/lovable");
+        const res = await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: typeof window !== "undefined" ? window.location.origin : undefined,
+        });
+        if (res.error) {
+          const msg = res.error instanceof Error ? res.error.message : String(res.error);
+          return { ok: false, error: msg };
+        }
+        if (!(res as { redirected?: boolean }).redirected) {
+          await get().hydrateFromSession();
+        }
         return { ok: true };
       },
 
       loginGuest: () => {
         set({
-          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true, createdAt: Date.now() },
+          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true },
+          completedLessons: [],
+          passedQuizzes: [],
+          solvedChallenges: [],
+          authLoading: false,
         });
       },
 
-      logout: () => set({ user: null }),
+      logout: async () => {
+        const wasGuest = get().user?.role === "guest";
+        if (!wasGuest) await supabase.auth.signOut();
+        set({ user: null, completedLessons: [], passedQuizzes: [], solvedChallenges: [] });
+      },
 
-      setSpecialization: (s) => set((st) => (st.user ? { user: { ...st.user, specialization: s } } : {})),
-      setLevel: (l) => set((st) => (st.user ? { user: { ...st.user, level: l } } : {})),
-      completeOnboarding: () => set((st) => (st.user ? { user: { ...st.user, onboarded: true } } : {})),
+      setSpecialization: async (s) => {
+        const u = get().user;
+        if (!u) return;
+        set({ user: { ...u, specialization: s } });
+        if (u.role === "guest") return;
+        await supabase.from("profiles").update({ specialization: s }).eq("id", u.id);
+      },
 
-      addXP: (amount) =>
-        set((st) => (st.user && st.user.role === "student" ? { user: { ...st.user, xp: st.user.xp + amount } } : {})),
+      setLevel: async (l) => {
+        const u = get().user;
+        if (!u) return;
+        set({ user: { ...u, level: l } });
+        if (u.role === "guest") return;
+        await supabase.from("profiles").update({ level: l ?? null }).eq("id", u.id);
+      },
 
-      markLessonComplete: (slug) =>
-        set((st) => (st.completedLessons.includes(slug) ? {} : { completedLessons: [...st.completedLessons, slug] })),
-      markQuizPassed: (slug) =>
-        set((st) => (st.passedQuizzes.includes(slug) ? {} : { passedQuizzes: [...st.passedQuizzes, slug] })),
-      markChallengeSolved: (slug) =>
-        set((st) => (st.solvedChallenges.includes(slug) ? {} : { solvedChallenges: [...st.solvedChallenges, slug] })),
+      completeOnboarding: async () => {
+        const u = get().user;
+        if (!u) return;
+        set({ user: { ...u, onboarded: true } });
+        if (u.role === "guest") return;
+        await supabase.from("profiles").update({ onboarded: true }).eq("id", u.id);
+      },
+
+      addXP: async (amount) => {
+        const u = get().user;
+        if (!u || u.role !== "student") return;
+        const newXp = u.xp + amount;
+        set({ user: { ...u, xp: newXp } });
+        await supabase.from("profiles").update({ xp: newXp }).eq("id", u.id);
+      },
+
+      markLessonComplete: async (slug) => {
+        const cur = get().completedLessons;
+        if (cur.includes(slug)) return;
+        const next = [...cur, slug];
+        set({ completedLessons: next });
+        const u = get().user;
+        if (u && u.role !== "guest") {
+          await supabase.from("profiles").update({ completed_lessons: next }).eq("id", u.id);
+        }
+      },
+
+      markQuizPassed: async (slug) => {
+        const cur = get().passedQuizzes;
+        if (cur.includes(slug)) return;
+        const next = [...cur, slug];
+        set({ passedQuizzes: next });
+        const u = get().user;
+        if (u && u.role !== "guest") {
+          await supabase.from("profiles").update({ passed_quizzes: next }).eq("id", u.id);
+        }
+      },
+
+      markChallengeSolved: async (slug) => {
+        const cur = get().solvedChallenges;
+        if (cur.includes(slug)) return;
+        const next = [...cur, slug];
+        set({ solvedChallenges: next });
+        const u = get().user;
+        if (u && u.role !== "guest") {
+          await supabase.from("profiles").update({ solved_challenges: next }).eq("id", u.id);
+        }
+      },
 
       setLang: (l) => {
         set({ lang: l });
         if (typeof window !== "undefined") {
-          localStorage.setItem("algonova:lang", l);
           document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
           document.documentElement.lang = l;
         }
@@ -156,7 +230,11 @@ export const useAppStore = create<State>()(
         }
       },
     }),
-    { name: "algonova:state", skipHydration: true },
+    {
+      name: "algonova:state",
+      skipHydration: true,
+      partialize: (s) => ({ lang: s.lang, theme: s.theme }),
+    },
   ),
 );
 

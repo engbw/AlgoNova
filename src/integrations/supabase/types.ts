@@ -14,16 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          completed_lessons: string[]
+          created_at: string
+          email: string | null
+          id: string
+          level: string | null
+          name: string
+          onboarded: boolean
+          passed_quizzes: string[]
+          solved_challenges: string[]
+          specialization: string | null
+          updated_at: string
+          xp: number
+        }
+        Insert: {
+          completed_lessons?: string[]
+          created_at?: string
+          email?: string | null
+          id: string
+          level?: string | null
+          name?: string
+          onboarded?: boolean
+          passed_quizzes?: string[]
+          solved_challenges?: string[]
+          specialization?: string | null
+          updated_at?: string
+          xp?: number
+        }
+        Update: {
+          completed_lessons?: string[]
+          created_at?: string
+          email?: string | null
+          id?: string
+          level?: string | null
+          name?: string
+          onboarded?: boolean
+          passed_quizzes?: string[]
+          solved_challenges?: string[]
+          specialization?: string | null
+          updated_at?: string
+          xp?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "student"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +221,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "student"],
+    },
   },
 } as const

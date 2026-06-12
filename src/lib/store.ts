@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Specialization = "se" | "ai" | "cs" | "gd";

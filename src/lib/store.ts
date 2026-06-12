@@ -47,11 +47,15 @@ interface State {
 }
 
 async function loadProfile(userId: string, email: string | undefined) {
-  const [{ data: profile }, { data: roles }] = await Promise.all([
+  const [profileRes, rolesRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", userId),
   ]);
-  const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+  if (profileRes.error) throw profileRes.error;
+  if (rolesRes.error) throw rolesRes.error;
+  const profile = profileRes.data;
+  const roles = rolesRes.data ?? [];
+  const isAdmin = roles.some((r) => r.role === "admin");
   const role: Role = isAdmin ? "admin" : "student";
   return {
     user: {

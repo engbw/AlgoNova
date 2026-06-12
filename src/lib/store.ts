@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Specialization = "se" | "ai" | "cs" | "gd";
@@ -46,11 +47,15 @@ interface State {
 }
 
 async function loadProfile(userId: string, email: string | undefined) {
-  const [{ data: profile }, { data: roles }] = await Promise.all([
+  const [profileRes, rolesRes] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", userId),
   ]);
-  const isAdmin = (roles ?? []).some((r) => r.role === "admin");
+  if (profileRes.error) throw profileRes.error;
+  if (rolesRes.error) throw rolesRes.error;
+  const profile = profileRes.data;
+  const roles = rolesRes.data ?? [];
+  const isAdmin = roles.some((r) => r.role === "admin");
   const role: Role = isAdmin ? "admin" : "student";
   return {
     user: {
@@ -81,17 +86,43 @@ export const useAppStore = create<State>()(
       solvedChallenges: [],
 
       hydrateFromSession: async () => {
-        const { data } = await supabase.auth.getSession();
-        const session = data.session;
-        if (!session?.user) {
-          if (get().user?.role !== "guest") {
-            set({ user: null, completedLessons: [], passedQuizzes: [], solvedChallenges: [] });
+        try {
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
+          const session = data.session;
+          if (!session?.user) {
+            if (get().user?.role !== "guest") {
+              set({ user: null, completedLessons: [], passedQuizzes: [], solvedChallenges: [] });
+            }
+            set({ authLoading: false });
+            return;
+          }
+          const loaded = await loadProfile(session.user.id, session.user.email);
+          // Validate shape
+          const okXp = typeof loaded.user.xp === "number" && !Number.isNaN(loaded.user.xp);
+          const okLessons = Array.isArray(loaded.completedLessons);
+          const okQuizzes = Array.isArray(loaded.passedQuizzes);
+          if (!okXp || !okLessons || !okQuizzes) {
+            throw new Error(
+              `Invalid profile shape (xp=${okXp}, lessons=${okLessons}, quizzes=${okQuizzes})`,
+            );
+          }
+          set({ ...loaded, authLoading: false });
+          if (typeof console !== "undefined") {
+            console.info("[hydrate] loaded profile", {
+              xp: loaded.user.xp,
+              completedLessons: loaded.completedLessons.length,
+              passedQuizzes: loaded.passedQuizzes.length,
+            });
+          }
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          console.error("[hydrate] failed", e);
+          if (typeof window !== "undefined") {
+            toast.error("Failed to load your progress", { description: msg });
           }
           set({ authLoading: false });
-          return;
         }
-        const loaded = await loadProfile(session.user.id, session.user.email);
-        set({ ...loaded, authLoading: false });
       },
 
       signIn: async (email, password) => {

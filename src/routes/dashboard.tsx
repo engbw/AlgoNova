@@ -4,7 +4,7 @@ import { useAppStore, getLevel } from "@/lib/store";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { motion } from "framer-motion";
-import { ALGORITHMS } from "@/lib/algorithms";
+import { getTrackAlgos, findAlgorithm } from "@/lib/algorithms";
 import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip } from "recharts";
 import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2 } from "lucide-react";
 
@@ -27,19 +27,39 @@ function Dashboard() {
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
   const lang = i18n.language as "en" | "ar";
-  const continueAlgo = ALGORITHMS.find((a) => !completedLessons.includes(a.slug)) || ALGORITHMS[0];
+  // Continue Learning = first incomplete lesson in the user's specialization track.
+  const trackAlgos = getTrackAlgos(user.specialization);
+  const continueAlgo =
+    trackAlgos.find((a) => !completedLessons.includes(a.slug)) || trackAlgos[0] || findAlgorithm("logic-basics")!;
 
   const weeklyData = [
     { day: "Mon", xp: 40 }, { day: "Tue", xp: 80 }, { day: "Wed", xp: 60 },
     { day: "Thu", xp: 120 }, { day: "Fri", xp: 90 }, { day: "Sat", xp: 50 }, { day: "Sun", xp: 30 },
   ];
 
+  const trackDone = trackAlgos.filter((a) => completedLessons.includes(a.slug)).length;
   const phases = [
-    { name: "Foundations", total: 4, done: ALGORITHMS.filter(a => a.category === "foundations" && completedLessons.includes(a.slug)).length },
-    { name: "Data Structures", total: 6, done: ALGORITHMS.filter(a => a.category === "data-structures" && completedLessons.includes(a.slug)).length },
-    { name: "Algorithms", total: 7, done: ALGORITHMS.filter(a => ["sorting", "searching", "graph"].includes(a.category) && completedLessons.includes(a.slug)).length },
-    { name: "Specialization", total: 4, done: ALGORITHMS.filter(a => a.specialization !== "all" && completedLessons.includes(a.slug)).length },
-  ];
+    {
+      name: "My Track",
+      total: trackAlgos.length,
+      done: trackDone,
+    },
+    {
+      name: "Foundations",
+      total: trackAlgos.filter((a) => a.category === "foundations").length,
+      done: trackAlgos.filter((a) => a.category === "foundations" && completedLessons.includes(a.slug)).length,
+    },
+    {
+      name: "Data Structures",
+      total: trackAlgos.filter((a) => a.category === "data-structures").length,
+      done: trackAlgos.filter((a) => a.category === "data-structures" && completedLessons.includes(a.slug)).length,
+    },
+    {
+      name: "Algorithms",
+      total: trackAlgos.filter((a) => ["sorting", "searching", "graph", "ai", "security", "game"].includes(a.category)).length,
+      done: trackAlgos.filter((a) => ["sorting", "searching", "graph", "ai", "security", "game"].includes(a.category) && completedLessons.includes(a.slug)).length,
+    },
+  ].filter((p) => p.total > 0);
 
   return (
     <div className="space-y-8">

@@ -4,8 +4,8 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
-import { ALGORITHMS, type Category } from "@/lib/algorithms";
-import { Search, Lock, Sparkles } from "lucide-react";
+import { ALGORITHMS, type Category, getTrack, lockedBy, findAlgorithm } from "@/lib/algorithms";
+import { Search, Lock, Sparkles, CheckCircle2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
 export const Route = createFileRoute("/algorithms/")({
@@ -26,7 +26,12 @@ const CATEGORIES: { key: "all" | Category; label: string }[] = [
   { key: "graph", label: "Graphs" },
   { key: "ai", label: "AI" },
   { key: "security", label: "Security" },
+  { key: "game", label: "Game" },
 ];
+
+const SPEC_LABELS: Record<string, string> = {
+  all: "Core", se: "SE", ai: "AI", cs: "Security", gd: "Game Dev",
+};
 
 function AlgosIndex() {
   const { i18n } = useTranslation();
@@ -34,21 +39,35 @@ function AlgosIndex() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<"all" | Category>("all");
   const completed = useAppStore((s) => s.completedLessons);
+  const user = useAppStore((s) => s.user);
+  const isAdmin = user?.role === "admin";
+  const spec = user?.specialization;
+
+  const visible = useMemo(() => {
+    // Admin sees all algorithms (in defined order).
+    if (isAdmin) return ALGORITHMS;
+    // Students/guests see only their track, in track order.
+    return getTrack(spec).map((slug) => findAlgorithm(slug)!).filter(Boolean);
+  }, [isAdmin, spec]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return ALGORITHMS.filter((a) => {
+    return visible.filter((a) => {
       if (cat !== "all" && a.category !== cat) return false;
       if (!needle) return true;
       return a.name.en.toLowerCase().includes(needle) || a.name.ar.includes(needle) || a.category.includes(needle);
     });
-  }, [q, cat]);
+  }, [visible, q, cat]);
 
   return (
     <div>
       <div className="mb-6">
         <h1 className="font-display text-4xl font-bold"><span className="gradient-text">Algorithms</span></h1>
-        <p className="mt-2 text-muted-foreground">Explore interactive lessons. Click any algorithm to dive in.</p>
+        <p className="mt-2 text-muted-foreground">
+          {isAdmin
+            ? "Admin view — every lesson across all specializations."
+            : "Your specialization track. Complete lessons in order to unlock the next."}
+        </p>
       </div>
 
       <div className="sticky top-16 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 glass border-b border-border/60 mb-6">
@@ -80,35 +99,63 @@ function AlgosIndex() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((a, i) => {
           const isDone = completed.includes(a.slug);
-          const interactive = a.hasFullPage;
-          return (
-            <motion.div key={a.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
-              <Link to="/algorithms/$slug" params={{ slug: a.slug }}
-                className="group block h-full relative overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-card hover:shadow-glow hover:border-primary/40 transition">
-                <div className="absolute -top-12 -end-12 h-32 w-32 rounded-full bg-gradient-primary opacity-0 group-hover:opacity-15 blur-2xl transition" />
-                <div className="relative flex items-start justify-between gap-3">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                    {a.category}
-                  </div>
-                  <DifficultyBadge d={a.difficulty} />
+          const blocker = isAdmin ? null : lockedBy(a.slug, spec, completed);
+          const locked = !!blocker;
+          const prevName = blocker ? findAlgorithm(blocker)?.name.en : null;
+
+          const cardInner = (
+            <div className={`group block h-full relative overflow-hidden rounded-3xl border p-5 shadow-card transition ${
+              locked
+                ? "border-border bg-muted/30 opacity-60 cursor-not-allowed"
+                : "border-border bg-card hover:shadow-glow hover:border-primary/40"
+            }`}>
+              <div className="absolute -top-12 -end-12 h-32 w-32 rounded-full bg-gradient-primary opacity-0 group-hover:opacity-15 blur-2xl transition" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                  {a.category}
                 </div>
-                <h3 className="relative mt-3 font-display text-lg font-bold">{a.name[lang]}</h3>
-                <p className="relative mt-1.5 text-sm text-muted-foreground line-clamp-2">{a.summary[lang]}</p>
-                <div className="relative mt-4 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-primary">+{a.xp} XP</span>
-                  {isDone ? (
-                    <span className="text-emerald-500 font-semibold">✓ Completed</span>
-                  ) : interactive ? (
-                    <span className="inline-flex items-center gap-1 text-primary font-semibold">
-                      <Sparkles className="h-3 w-3" /> Interactive
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <Lock className="h-3 w-3" /> Preview
+                <div className="flex items-center gap-1.5">
+                  {isAdmin && (
+                    <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold uppercase">
+                      {SPEC_LABELS[a.specialization]}
                     </span>
                   )}
+                  <DifficultyBadge d={a.difficulty} />
                 </div>
-              </Link>
+              </div>
+              <h3 className="relative mt-3 font-display text-lg font-bold flex items-center gap-2">
+                {locked && <Lock className="h-4 w-4 text-muted-foreground" />}
+                {a.name[lang]}
+              </h3>
+              <p className="relative mt-1.5 text-sm text-muted-foreground line-clamp-2">{a.summary[lang]}</p>
+              <div className="relative mt-4 flex items-center justify-between text-xs">
+                <span className="font-semibold text-primary">+{a.xp} XP</span>
+                {isDone ? (
+                  <span className="text-emerald-500 font-semibold inline-flex items-center gap-1">
+                    <CheckCircle2 className="h-3 w-3" /> Completed
+                  </span>
+                ) : locked ? (
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    Complete <span className="font-semibold">{prevName}</span> first
+                  </span>
+                ) : a.hasFullPage ? (
+                  <span className="inline-flex items-center gap-1 text-primary font-semibold">
+                    <Sparkles className="h-3 w-3" /> Interactive
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">Preview</span>
+                )}
+              </div>
+            </div>
+          );
+
+          return (
+            <motion.div key={a.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
+              {locked ? (
+                <div title={`Complete ${prevName} to unlock`}>{cardInner}</div>
+              ) : (
+                <Link to="/algorithms/$slug" params={{ slug: a.slug }}>{cardInner}</Link>
+              )}
             </motion.div>
           );
         })}

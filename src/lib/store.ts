@@ -27,9 +27,8 @@ interface State {
   passedQuizzes: string[];
   solvedChallenges: string[];
 
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  signUp: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  signInGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  signIn: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signUp: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginGuest: () => void;
   logout: () => Promise<void>;
   hydrateFromSession: () => Promise<void>;
@@ -37,13 +36,31 @@ interface State {
   setSpecialization: (s: Specialization) => Promise<void>;
   setLevel: (l: User["level"]) => Promise<void>;
   completeOnboarding: () => Promise<void>;
-  addXP: (amount: number) => Promise<void>;
-  markLessonComplete: (slug: string) => Promise<void>;
-  markQuizPassed: (slug: string) => Promise<void>;
-  markChallengeSolved: (slug: string) => Promise<void>;
+  markLessonComplete: (slug: string, xp: number) => Promise<void>;
+  markQuizPassed: (slug: string, xp: number) => Promise<void>;
+  markChallengeSolved: (slug: string, xp: number) => Promise<void>;
 
   setLang: (l: Lang) => void;
   setTheme: (t: "light" | "dark") => void;
+}
+
+// Map a username to a synthetic email for Supabase auth (which requires email).
+// Admin keeps the existing seeded email so role assignment works.
+function usernameToEmail(raw: string): string {
+  const u = raw.trim().toLowerCase();
+  if (u === "admin") return "admin@gmail.com";
+  return `${u}@algonova.local`;
+}
+
+function normalizeUsername(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+function validateUsername(u: string): string | null {
+  if (!u) return "Username is required.";
+  if (u.length < 3) return "Username must be at least 3 characters.";
+  if (!/^[a-z0-9_]+$/i.test(u)) return "Username can only contain letters, numbers, and underscores.";
+  return null;
 }
 
 async function loadProfile(userId: string, email: string | undefined) {
@@ -98,23 +115,13 @@ export const useAppStore = create<State>()(
             return;
           }
           const loaded = await loadProfile(session.user.id, session.user.email);
-          // Validate shape
           const okXp = typeof loaded.user.xp === "number" && !Number.isNaN(loaded.user.xp);
           const okLessons = Array.isArray(loaded.completedLessons);
           const okQuizzes = Array.isArray(loaded.passedQuizzes);
           if (!okXp || !okLessons || !okQuizzes) {
-            throw new Error(
-              `Invalid profile shape (xp=${okXp}, lessons=${okLessons}, quizzes=${okQuizzes})`,
-            );
+            throw new Error(`Invalid profile shape (xp=${okXp}, lessons=${okLessons}, quizzes=${okQuizzes})`);
           }
           set({ ...loaded, authLoading: false });
-          if (typeof console !== "undefined") {
-            console.info("[hydrate] loaded profile", {
-              xp: loaded.user.xp,
-              completedLessons: loaded.completedLessons.length,
-              passedQuizzes: loaded.passedQuizzes.length,
-            });
-          }
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           console.error("[hydrate] failed", e);
@@ -125,50 +132,50 @@ export const useAppStore = create<State>()(
         }
       },
 
-      signIn: async (email, password) => {
-        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-        if (error) return { ok: false, error: error.message };
+      signIn: async (username, password) => {
+        const u = normalizeUsername(username);
+        const v = validateUsername(u);
+        if (v) return { ok: false, error: v };
+        const { error } = await supabase.auth.signInWithPassword({
+          email: usernameToEmail(u),
+          password,
+        });
+        if (error) return { ok: false, error: "Invalid username or password." };
         await get().hydrateFromSession();
         return { ok: true };
       },
 
-      signUp: async (name, email, password) => {
-        if (!name || !email || !password) return { ok: false, error: "All fields are required." };
+      signUp: async (username, password) => {
+        const u = normalizeUsername(username);
+        const v = validateUsername(u);
+        if (v) return { ok: false, error: v };
         if (password.length < 6) return { ok: false, error: "Password must be at least 6 characters." };
         const { data, error } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: usernameToEmail(u),
           password,
-          options: {
-            data: { name },
-            emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-          },
+          options: { data: { name: u } },
         });
-        if (error) return { ok: false, error: error.message };
-        if (!data.session) {
-          return { ok: false, error: "Check your email to confirm your account, then sign in." };
-        }
-        await get().hydrateFromSession();
-        return { ok: true };
-      },
-
-      signInGoogle: async () => {
-        const { lovable } = await import("@/integrations/lovable");
-        const res = await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: typeof window !== "undefined" ? window.location.origin : undefined,
-        });
-        if (res.error) {
-          const msg = res.error instanceof Error ? res.error.message : String(res.error);
+        if (error) {
+          const msg = error.message.toLowerCase().includes("registered")
+            ? "That username is already taken."
+            : error.message;
           return { ok: false, error: msg };
         }
-        if (!(res as { redirected?: boolean }).redirected) {
-          await get().hydrateFromSession();
+        if (!data.session) {
+          // Email confirmation is disabled, but just in case: sign in immediately.
+          const res = await supabase.auth.signInWithPassword({
+            email: usernameToEmail(u),
+            password,
+          });
+          if (res.error) return { ok: false, error: res.error.message };
         }
+        await get().hydrateFromSession();
         return { ok: true };
       },
 
       loginGuest: () => {
         set({
-          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true },
+          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true, specialization: "se" },
           completedLessons: [],
           passedQuizzes: [],
           solvedChallenges: [],
@@ -206,44 +213,57 @@ export const useAppStore = create<State>()(
         await supabase.from("profiles").update({ onboarded: true }).eq("id", u.id);
       },
 
-      addXP: async (amount) => {
+      markLessonComplete: async (slug, xp) => {
         const u = get().user;
-        if (!u || u.role !== "student") return;
-        const newXp = u.xp + amount;
-        set({ user: { ...u, xp: newXp } });
-        await supabase.from("profiles").update({ xp: newXp }).eq("id", u.id);
-      },
-
-      markLessonComplete: async (slug) => {
+        if (!u) return;
         const cur = get().completedLessons;
-        if (cur.includes(slug)) return;
+        if (cur.includes(slug)) return; // already done — no XP, no toast
         const next = [...cur, slug];
-        set({ completedLessons: next });
-        const u = get().user;
-        if (u && u.role !== "guest") {
-          await supabase.from("profiles").update({ completed_lessons: next }).eq("id", u.id);
+        const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        set({
+          completedLessons: next,
+          user: { ...u, xp: newXp },
+        });
+        if (u.role === "student") toast.success(`+${xp} XP — lesson complete`);
+        if (u.role !== "guest") {
+          await supabase
+            .from("profiles")
+            .update({ completed_lessons: next, xp: newXp })
+            .eq("id", u.id);
         }
       },
 
-      markQuizPassed: async (slug) => {
+      markQuizPassed: async (slug, xp) => {
+        const u = get().user;
+        if (!u) return;
         const cur = get().passedQuizzes;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        set({ passedQuizzes: next });
-        const u = get().user;
-        if (u && u.role !== "guest") {
-          await supabase.from("profiles").update({ passed_quizzes: next }).eq("id", u.id);
+        const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        set({ passedQuizzes: next, user: { ...u, xp: newXp } });
+        if (u.role === "student") toast.success(`+${xp} XP — quiz passed!`);
+        if (u.role !== "guest") {
+          await supabase
+            .from("profiles")
+            .update({ passed_quizzes: next, xp: newXp })
+            .eq("id", u.id);
         }
       },
 
-      markChallengeSolved: async (slug) => {
+      markChallengeSolved: async (slug, xp) => {
+        const u = get().user;
+        if (!u) return;
         const cur = get().solvedChallenges;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        set({ solvedChallenges: next });
-        const u = get().user;
-        if (u && u.role !== "guest") {
-          await supabase.from("profiles").update({ solved_challenges: next }).eq("id", u.id);
+        const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        set({ solvedChallenges: next, user: { ...u, xp: newXp } });
+        if (u.role === "student") toast.success(`+${xp} XP — challenge solved!`);
+        if (u.role !== "guest") {
+          await supabase
+            .from("profiles")
+            .update({ solved_challenges: next, xp: newXp })
+            .eq("id", u.id);
         }
       },
 

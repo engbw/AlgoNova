@@ -27,15 +27,17 @@ function Dashboard() {
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
   const lang = i18n.language as "en" | "ar";
-  // Continue Learning = first incomplete lesson in the user's specialization track.
+  const passedQuizzes_ = passedQuizzes; // keep ref
+  // Continue Learning = recommended lesson from assessment (if not yet done),
+  // else first incomplete lesson in the user's specialization track.
   const trackAlgos = getTrackAlgos(user.specialization);
+  const recommended = user.recommendedStartLesson ? findAlgorithm(user.recommendedStartLesson) : undefined;
   const continueAlgo =
-    trackAlgos.find((a) => !completedLessons.includes(a.slug)) || trackAlgos[0] || findAlgorithm("logic-basics")!;
+    (recommended && !completedLessons.includes(recommended.slug) ? recommended : undefined) ||
+    trackAlgos.find((a) => !completedLessons.includes(a.slug)) ||
+    trackAlgos[0] ||
+    findAlgorithm("logic-basics")!;
 
-  const weeklyData = [
-    { day: "Mon", xp: 40 }, { day: "Tue", xp: 80 }, { day: "Wed", xp: 60 },
-    { day: "Thu", xp: 120 }, { day: "Fri", xp: 90 }, { day: "Sat", xp: 50 }, { day: "Sun", xp: 30 },
-  ];
 
   const trackDone = trackAlgos.filter((a) => completedLessons.includes(a.slug)).length;
   const phases = [

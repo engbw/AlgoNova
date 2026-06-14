@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
-import { ALGORITHMS, type Category, getTrack, lockedBy, findAlgorithm } from "@/lib/algorithms";
+import { ALGORITHMS, type Category, getTrack, lockedBy, findAlgorithm, getSpecCategories } from "@/lib/algorithms";
 import { Search, Lock, Sparkles, CheckCircle2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
@@ -17,17 +17,16 @@ export const Route = createFileRoute("/algorithms/")({
   ),
 });
 
-const CATEGORIES: { key: "all" | Category; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "foundations", label: "Foundations" },
-  { key: "data-structures", label: "Data Structures" },
-  { key: "sorting", label: "Sorting" },
-  { key: "searching", label: "Searching" },
-  { key: "graph", label: "Graphs" },
-  { key: "ai", label: "AI" },
-  { key: "security", label: "Security" },
-  { key: "game", label: "Game" },
-];
+const CATEGORY_LABELS: Record<Category, string> = {
+  foundations: "Foundations",
+  "data-structures": "Data Structures",
+  sorting: "Sorting",
+  searching: "Searching",
+  graph: "Graphs",
+  ai: "AI",
+  security: "Security",
+  game: "Game",
+};
 
 const SPEC_LABELS: Record<string, string> = {
   all: "Core", se: "SE", ai: "AI", cs: "Security", gd: "Game Dev",
@@ -39,12 +38,17 @@ function AlgosIndex() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<"all" | Category>("all");
   const completed = useAppStore((s) => s.completedLessons);
+  const passed = useAppStore((s) => s.passedQuizzes);
   const user = useAppStore((s) => s.user);
   const isAdmin = user?.role === "admin";
   const spec = user?.specialization;
 
+  const allowedCategories: Category[] = useMemo(
+    () => (isAdmin ? (Object.keys(CATEGORY_LABELS) as Category[]) : getSpecCategories(spec)),
+    [isAdmin, spec],
+  );
+
   const visible = useMemo(() => {
-    // Admin sees all algorithms (in defined order).
     if (isAdmin) return ALGORITHMS;
     // Students/guests see only their track, in track order.
     return getTrack(spec).map((slug) => findAlgorithm(slug)!).filter(Boolean);
@@ -53,11 +57,17 @@ function AlgosIndex() {
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return visible.filter((a) => {
+      if (!allowedCategories.includes(a.category)) return false;
       if (cat !== "all" && a.category !== cat) return false;
       if (!needle) return true;
       return a.name.en.toLowerCase().includes(needle) || a.name.ar.includes(needle) || a.category.includes(needle);
     });
-  }, [visible, q, cat]);
+  }, [visible, q, cat, allowedCategories]);
+
+  const CATEGORIES: { key: "all" | Category; label: string }[] = [
+    { key: "all", label: "All" },
+    ...allowedCategories.map((c) => ({ key: c, label: CATEGORY_LABELS[c] })),
+  ];
 
   return (
     <div>
@@ -99,9 +109,10 @@ function AlgosIndex() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((a, i) => {
           const isDone = completed.includes(a.slug);
-          const blocker = isAdmin ? null : lockedBy(a.slug, spec, completed);
+          const blocker = isAdmin ? null : lockedBy(a.slug, spec, completed, passed);
           const locked = !!blocker;
           const prevName = blocker ? findAlgorithm(blocker)?.name.en : null;
+
 
           const cardInner = (
             <div className={`group block h-full relative overflow-hidden rounded-3xl border p-5 shadow-card transition ${

@@ -111,11 +111,11 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
             onClick={() => markLesson(algo.slug, algo.xp)}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-6 py-3 text-sm font-semibold shadow-glow hover:opacity-95"
           >
-            <CheckCircle2 className="h-5 w-5" /> Complete lesson (+{algo.xp} XP)
+            <CheckCircle2 className="h-5 w-5" /> Mark lesson complete (+{algo.xp} XP)
           </button>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          Lessons unlock the next item in your track and award XP only once.
+          Pass the quiz below to fully unlock the next lesson in your track.
         </p>
       </section>
 
@@ -184,9 +184,8 @@ export function OutOfSpecLesson({ algo }: { algo: Algorithm }) {
 }
 
 export function ComingSoonLesson({ algo }: { algo: Algorithm }) {
-  const markLesson = useAppStore((s) => s.markLessonComplete);
-  const completedLessons = useAppStore((s) => s.completedLessons);
-  const done = completedLessons.includes(algo.slug);
+  // Placeholder lessons cannot be completed — they award no XP and never
+  // unlock the next lesson. The student must wait for the full lesson to ship.
   return (
     <article className="space-y-6">
       <Link to="/algorithms" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
@@ -195,31 +194,24 @@ export function ComingSoonLesson({ algo }: { algo: Algorithm }) {
       <header className="rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-card">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase">
           <span className="rounded-full bg-muted px-3 py-1 text-primary">{algo.category}</span>
-          <span className="rounded-full bg-gradient-primary px-3 py-1 text-primary-foreground">+{algo.xp} XP</span>
+          <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">Coming soon</span>
         </div>
         <h1 className="mt-4 font-display text-4xl font-bold gradient-text">{algo.name.en}</h1>
         <p className="mt-3 text-muted-foreground">{algo.summary.en}</p>
       </header>
-      <div className="rounded-3xl border border-border bg-card p-8 text-center">
+      <div className="rounded-3xl border-2 border-dashed border-border bg-card/50 p-8 text-center">
         <Sparkles className="mx-auto h-10 w-10 text-primary" />
         <h3 className="mt-4 font-display text-xl font-bold">Full interactive lesson coming soon</h3>
         <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-          The complete walkthrough is in the works. For now, you can mark this lesson complete to continue your track.
+          This lesson is still being authored. It cannot be completed, awards no XP, and does not unlock the next lesson in your track yet.
         </p>
-        <div className="mt-5">
-          {done ? (
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-5 py-2.5 font-semibold">
-              <CheckCircle2 className="h-5 w-5" /> Lesson completed
-            </div>
-          ) : (
-            <button
-              onClick={() => markLesson(algo.slug, algo.xp)}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-5 py-2.5 text-sm font-semibold shadow-glow"
-            >
-              <CheckCircle2 className="h-5 w-5" /> Complete lesson (+{algo.xp} XP)
-            </button>
-          )}
-        </div>
+        <button
+          disabled
+          aria-disabled="true"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-muted text-muted-foreground px-5 py-2.5 text-sm font-semibold cursor-not-allowed"
+        >
+          <CheckCircle2 className="h-5 w-5" /> Unavailable — lesson not yet published
+        </button>
       </div>
     </article>
   );

@@ -1,6 +1,6 @@
 import type { LessonContent } from "@/components/LessonShell";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+// no Button needed
 
 function FactorialCallStack() {
   const [n, setN] = useState(4);

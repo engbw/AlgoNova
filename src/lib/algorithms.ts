@@ -17,25 +17,25 @@ export const ALGORITHMS: Algorithm[] = [
   // Foundations (shared)
   { slug: "logic-basics", name: { en: "Logic Basics", ar: "أساسيات المنطق" }, category: "foundations", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "Boolean logic, truth tables, and conditional reasoning.", ar: "المنطق البولياني وجداول الحقيقة." }, hasFullPage: true },
   { slug: "programming-basics", name: { en: "Programming Basics", ar: "أساسيات البرمجة" }, category: "foundations", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "Variables, loops, conditions, and pseudocode.", ar: "المتغيرات والحلقات والشروط." }, hasFullPage: true },
-  { slug: "recursion", name: { en: "Recursion Basics", ar: "أساسيات الاستدعاء الذاتي" }, category: "foundations", specialization: "all", difficulty: "medium", xp: 60, summary: { en: "Functions that solve a problem by calling themselves.", ar: "الدوال التي تستدعي نفسها." } },
+  { slug: "recursion", name: { en: "Recursion Basics", ar: "أساسيات الاستدعاء الذاتي" }, category: "foundations", specialization: "all", difficulty: "medium", xp: 60, summary: { en: "Functions that solve a problem by calling themselves.", ar: "الدوال التي تستدعي نفسها." }, hasFullPage: true },
   { slug: "big-o", name: { en: "Complexity & Big O", ar: "التعقيد والـ Big O" }, category: "foundations", specialization: "all", difficulty: "medium", xp: 70, summary: { en: "Measuring algorithm growth in time and space.", ar: "قياس نمو الخوارزميات زمنيًا ومكانيًا." } },
 
   // Data Structures
   { slug: "arrays", name: { en: "Arrays", ar: "المصفوفات" }, category: "data-structures", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "Contiguous indexed collections.", ar: "مجموعات متجاورة مفهرسة." }, hasFullPage: true },
-  { slug: "stack", name: { en: "Stack", ar: "المكدّس" }, category: "data-structures", specialization: "se", difficulty: "easy", xp: 50, summary: { en: "LIFO structure for function calls and undo history.", ar: "بنية LIFO لاستدعاء الدوال." } },
-  { slug: "queue", name: { en: "Queue", ar: "الطابور" }, category: "data-structures", specialization: "se", difficulty: "easy", xp: 50, summary: { en: "FIFO structure for scheduling and buffering.", ar: "بنية FIFO للجدولة." } },
-  { slug: "linked-list", name: { en: "Linked List", ar: "القائمة المتّصلة" }, category: "data-structures", specialization: "se", difficulty: "medium", xp: 60, summary: { en: "Nodes linked by pointers — dynamic size, fast inserts.", ar: "عقد مرتبطة بمؤشّرات." } },
-  { slug: "hash-table", name: { en: "Hash Table", ar: "جدول التجزئة" }, category: "data-structures", specialization: "se", difficulty: "medium", xp: 70, summary: { en: "Key→value lookup in (near) constant time.", ar: "بحث بمفتاح في زمن ثابت تقريبًا." } },
-  { slug: "binary-tree", name: { en: "Binary Tree", ar: "الشجرة الثنائية" }, category: "data-structures", specialization: "se", difficulty: "medium", xp: 70, summary: { en: "Hierarchical nodes with up to two children.", ar: "عقد هرمية بطفلين كحدّ أقصى." } },
+  { slug: "stack", name: { en: "Stack", ar: "المكدّس" }, category: "data-structures", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "LIFO structure for function calls and undo history.", ar: "بنية LIFO لاستدعاء الدوال." } },
+  { slug: "queue", name: { en: "Queue", ar: "الطابور" }, category: "data-structures", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "FIFO structure for scheduling and buffering.", ar: "بنية FIFO للجدولة." } },
+  { slug: "linked-list", name: { en: "Linked List", ar: "القائمة المتّصلة" }, category: "data-structures", specialization: "all", difficulty: "medium", xp: 60, summary: { en: "Nodes linked by pointers — dynamic size, fast inserts.", ar: "عقد مرتبطة بمؤشّرات." } },
+  { slug: "hash-table", name: { en: "Hash Table", ar: "جدول التجزئة" }, category: "data-structures", specialization: "all", difficulty: "medium", xp: 70, summary: { en: "Key→value lookup in (near) constant time.", ar: "بحث بمفتاح في زمن ثابت تقريبًا." } },
+  { slug: "binary-tree", name: { en: "Binary Tree", ar: "الشجرة الثنائية" }, category: "data-structures", specialization: "all", difficulty: "medium", xp: 70, summary: { en: "Hierarchical nodes with up to two children.", ar: "عقد هرمية بطفلين كحدّ أقصى." } },
 
   // Searching & Sorting
-  { slug: "linear-search", name: { en: "Linear Search", ar: "البحث الخطي" }, category: "searching", specialization: "se", difficulty: "easy", xp: 50, summary: { en: "Scan an array element by element.", ar: "فحص عنصر بعنصر." } },
-  { slug: "binary-search", name: { en: "Binary Search", ar: "البحث الثنائي" }, category: "searching", specialization: "se", difficulty: "medium", xp: 80, summary: { en: "Halve the range each step on sorted data.", ar: "تنصيف المجال في كل خطوة." }, hasFullPage: true },
+  { slug: "linear-search", name: { en: "Linear Search", ar: "البحث الخطي" }, category: "searching", specialization: "all", difficulty: "easy", xp: 50, summary: { en: "Scan an array element by element.", ar: "فحص عنصر بعنصر." }, hasFullPage: true },
+  { slug: "binary-search", name: { en: "Binary Search", ar: "البحث الثنائي" }, category: "searching", specialization: "all", difficulty: "medium", xp: 80, summary: { en: "Halve the range each step on sorted data.", ar: "تنصيف المجال في كل خطوة." }, hasFullPage: true },
   { slug: "bubble-sort", name: { en: "Bubble Sort", ar: "ترتيب الفقاعة" }, category: "sorting", specialization: "se", difficulty: "easy", xp: 60, summary: { en: "Repeatedly swap adjacent out-of-order pairs.", ar: "تبديل الأزواج المتجاورة المتكرر." }, hasFullPage: true },
   { slug: "merge-sort", name: { en: "Merge Sort", ar: "ترتيب الدمج" }, category: "sorting", specialization: "se", difficulty: "medium", xp: 90, summary: { en: "Split, sort halves, then merge.", ar: "تقسيم، ترتيب، ثم دمج." } },
   { slug: "quick-sort", name: { en: "Quick Sort", ar: "الترتيب السريع" }, category: "sorting", specialization: "se", difficulty: "hard", xp: 100, summary: { en: "Divide-and-conquer with a pivot partition.", ar: "تقسيم وقهر باستخدام محور." } },
-  { slug: "bfs", name: { en: "Breadth-First Search", ar: "بحث عرضي أولاً" }, category: "graph", specialization: "se", difficulty: "medium", xp: 90, summary: { en: "Explore neighbors level by level using a queue.", ar: "استكشاف الجيران مستوى بمستوى." } },
-  { slug: "dfs", name: { en: "Depth-First Search", ar: "بحث عمقي أولاً" }, category: "graph", specialization: "se", difficulty: "medium", xp: 90, summary: { en: "Go deep along each path using recursion or a stack.", ar: "التعمّق في كل مسار." } },
+  { slug: "bfs", name: { en: "Breadth-First Search", ar: "بحث عرضي أولاً" }, category: "graph", specialization: "all", difficulty: "medium", xp: 90, summary: { en: "Explore neighbors level by level using a queue.", ar: "استكشاف الجيران مستوى بمستوى." } },
+  { slug: "dfs", name: { en: "Depth-First Search", ar: "بحث عمقي أولاً" }, category: "graph", specialization: "all", difficulty: "medium", xp: 90, summary: { en: "Go deep along each path using recursion or a stack.", ar: "التعمّق في كل مسار." } },
   { slug: "dijkstra", name: { en: "Dijkstra's Algorithm", ar: "خوارزمية ديكسترا" }, category: "graph", specialization: "se", difficulty: "hard", xp: 120, summary: { en: "Shortest paths from a source on weighted graphs.", ar: "أقصر المسارات من مصدر." } },
 
   // AI track
@@ -63,17 +63,30 @@ const TRACKS: Record<Exclude<Spec, "all">, string[]> = {
     "bfs", "dfs", "dijkstra",
   ],
   ai: [
-    "logic-basics", "programming-basics", "big-o",
-    "arrays", "k-means", "knn", "gradient-descent",
+    "logic-basics", "programming-basics", "recursion", "big-o",
+    "arrays", "hash-table",
+    "linear-search", "binary-search",
+    "k-means", "knn", "gradient-descent",
   ],
   cs: [
-    "logic-basics", "programming-basics", "big-o",
-    "hash-table", "caesar-cipher", "sha-256", "rsa-basics",
+    "logic-basics", "programming-basics", "recursion", "big-o",
+    "arrays", "hash-table",
+    "caesar-cipher", "sha-256", "rsa-basics",
   ],
   gd: [
-    "logic-basics", "programming-basics", "big-o",
-    "arrays", "bfs", "a-star", "collision-detection",
+    "logic-basics", "programming-basics", "recursion", "big-o",
+    "arrays", "stack", "queue",
+    "bfs", "dfs", "a-star",
+    "collision-detection",
   ],
+};
+
+// Categories each spec is allowed to see in the catalog/dashboard.
+export const SPEC_CATEGORIES: Record<Exclude<Spec, "all">, Category[]> = {
+  se: ["foundations", "data-structures", "sorting", "searching", "graph"],
+  ai: ["foundations", "data-structures", "searching", "ai"],
+  cs: ["foundations", "data-structures", "security"],
+  gd: ["foundations", "data-structures", "graph", "game"],
 };
 
 export function findAlgorithm(slug: string) {
@@ -93,11 +106,31 @@ export function isLessonInSpec(algo: Algorithm, spec: Spec | undefined): boolean
   return getTrack(spec).includes(algo.slug);
 }
 
-/** Returns the slug of the prerequisite that must be completed first, or null if unlocked. */
-export function lockedBy(slug: string, spec: Spec | undefined, completed: string[]): string | null {
+export function getSpecCategories(spec: Spec | undefined): Category[] {
+  const s = spec && spec !== "all" ? spec : "se";
+  return SPEC_CATEGORIES[s];
+}
+
+/**
+ * Strict progression: a lesson is unlocked only when the previous lesson in the track
+ * has BOTH been completed AND has its quiz passed (when the previous lesson has a full
+ * interactive page — placeholder/coming-soon lessons cannot be completed at all and
+ * therefore act as a hard stop in the track).
+ * Returns the prerequisite slug if locked, or null if unlocked.
+ */
+export function lockedBy(
+  slug: string,
+  spec: Spec | undefined,
+  completedLessons: string[],
+  passedQuizzes: string[] = [],
+): string | null {
   const track = getTrack(spec);
   const idx = track.indexOf(slug);
-  if (idx <= 0) return null; // first in track or not in track
+  if (idx <= 0) return null;
   const prev = track[idx - 1];
-  return completed.includes(prev) ? null : prev;
+  const prevAlgo = findAlgorithm(prev);
+  const lessonOk = completedLessons.includes(prev);
+  // Quiz only required when the previous lesson is a real, completable lesson with a quiz.
+  const quizOk = !prevAlgo?.hasFullPage || passedQuizzes.includes(prev);
+  return lessonOk && quizOk ? null : prev;
 }

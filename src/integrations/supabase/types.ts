@@ -14,8 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      placement_assessments: {
+        Row: {
+          answers: Json
+          created_at: string
+          id: string
+          percentage: number
+          placement_level: string
+          recommended_start_lesson: string
+          score: number
+          specialization: string
+          strengths: string[]
+          total: number
+          user_id: string
+          weaknesses: string[]
+        }
+        Insert: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          percentage: number
+          placement_level: string
+          recommended_start_lesson: string
+          score: number
+          specialization: string
+          strengths?: string[]
+          total: number
+          user_id: string
+          weaknesses?: string[]
+        }
+        Update: {
+          answers?: Json
+          created_at?: string
+          id?: string
+          percentage?: number
+          placement_level?: string
+          recommended_start_lesson?: string
+          score?: number
+          specialization?: string
+          strengths?: string[]
+          total?: number
+          user_id?: string
+          weaknesses?: string[]
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          assessment_score: number | null
           completed_lessons: string[]
           created_at: string
           email: string | null
@@ -24,12 +70,15 @@ export type Database = {
           name: string
           onboarded: boolean
           passed_quizzes: string[]
+          placement_level: string | null
+          recommended_start_lesson: string | null
           solved_challenges: string[]
           specialization: string | null
           updated_at: string
           xp: number
         }
         Insert: {
+          assessment_score?: number | null
           completed_lessons?: string[]
           created_at?: string
           email?: string | null
@@ -38,12 +87,15 @@ export type Database = {
           name?: string
           onboarded?: boolean
           passed_quizzes?: string[]
+          placement_level?: string | null
+          recommended_start_lesson?: string | null
           solved_challenges?: string[]
           specialization?: string | null
           updated_at?: string
           xp?: number
         }
         Update: {
+          assessment_score?: number | null
           completed_lessons?: string[]
           created_at?: string
           email?: string | null
@@ -52,6 +104,8 @@ export type Database = {
           name?: string
           onboarded?: boolean
           passed_quizzes?: string[]
+          placement_level?: string | null
+          recommended_start_lesson?: string | null
           solved_challenges?: string[]
           specialization?: string | null
           updated_at?: string

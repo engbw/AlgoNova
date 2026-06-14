@@ -9,11 +9,15 @@ import { programmingBasicsContent } from "@/lib/lessons/programming-basics";
 import { arraysContent } from "@/lib/lessons/arrays";
 import { binarySearchContent } from "@/lib/lessons/binary-search";
 import { bubbleSortContent } from "@/lib/lessons/bubble-sort";
+import { recursionContent } from "@/lib/lessons/recursion";
+import { linearSearchContent } from "@/lib/lessons/linear-search";
 
 const LESSONS: Record<string, LessonContent> = {
   "logic-basics": logicBasicsContent,
   "programming-basics": programmingBasicsContent,
+  "recursion": recursionContent,
   "arrays": arraysContent,
+  "linear-search": linearSearchContent,
   "binary-search": binarySearchContent,
   "bubble-sort": bubbleSortContent,
 };
@@ -32,6 +36,7 @@ function AlgoPage() {
   const algo = findAlgorithm(slug);
   const user = useAppStore((s) => s.user);
   const completed = useAppStore((s) => s.completedLessons);
+  const passed = useAppStore((s) => s.passedQuizzes);
 
   if (!algo) {
     return (
@@ -45,14 +50,12 @@ function AlgoPage() {
   const isAdmin = user?.role === "admin";
   const spec = user?.specialization;
 
-  // Spec gate (admins bypass)
   if (!isAdmin && !isLessonInSpec(algo, spec)) {
     return <OutOfSpecLesson algo={algo} />;
   }
 
-  // Lock gate (admins bypass)
   if (!isAdmin) {
-    const blocker = lockedBy(slug, spec, completed);
+    const blocker = lockedBy(slug, spec, completed, passed);
     if (blocker) {
       const prev = findAlgorithm(blocker);
       return <LockedLesson algo={algo} prerequisiteSlug={blocker} prerequisiteName={prev?.name.en ?? blocker} />;

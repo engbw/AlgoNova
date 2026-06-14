@@ -147,16 +147,30 @@ function Dashboard() {
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h3 className="font-display text-lg font-bold mb-4">{t("weeklyActivity")}</h3>
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyData}>
-                <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={12} />
-                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }} />
-                <Bar dataKey="xp" fill="var(--primary)" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <h3 className="font-display text-lg font-bold mb-1">Your placement</h3>
+          <p className="text-xs text-muted-foreground mb-4">Based on your assessment.</p>
+          {user.placementLevel ? (
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-1.5 text-sm font-semibold capitalize">
+                {user.placementLevel}
+              </div>
+              {typeof user.assessmentScore === "number" && (
+                <p className="text-sm text-muted-foreground">Score: <span className="font-mono font-bold text-foreground">{user.assessmentScore}</span></p>
+              )}
+              {recommended && (
+                <p className="text-sm text-muted-foreground">
+                  Recommended start: <span className="font-semibold text-foreground">{recommended.name[lang]}</span>
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Take the placement assessment to get a recommended starting lesson.</p>
+              <Link to="/assessment" className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-4 py-2 text-sm font-semibold shadow-glow">
+                Take assessment <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </div>

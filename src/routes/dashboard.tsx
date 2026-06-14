@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { motion } from "framer-motion";
 import { getTrackAlgos, findAlgorithm } from "@/lib/algorithms";
-import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip } from "recharts";
+
 import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
@@ -27,7 +27,7 @@ function Dashboard() {
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
   const lang = i18n.language as "en" | "ar";
-  const passedQuizzes_ = passedQuizzes; // keep ref
+  
   // Continue Learning = recommended lesson from assessment (if not yet done),
   // else first incomplete lesson in the user's specialization track.
   const trackAlgos = getTrackAlgos(user.specialization);

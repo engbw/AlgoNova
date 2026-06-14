@@ -16,6 +16,22 @@ export interface User {
   level?: "beginner" | "intermediate" | "advanced";
   xp: number;
   onboarded: boolean;
+  assessmentScore?: number | null;
+  placementLevel?: string | null;
+  recommendedStartLesson?: string | null;
+}
+
+export interface AssessmentResult {
+  score: number;
+  total: number;
+  percentage: number;
+  placementLevel: "beginner" | "intermediate" | "advanced";
+  recommendedStartLesson: string;
+  strengths: string[];
+  weaknesses: string[];
+  /** Lessons (and their quizzes) granted as already-mastered (only for advanced placement). */
+  grantedLessons: string[];
+  answers: { question: string; correct: boolean; topic: string }[];
 }
 
 interface State {
@@ -39,13 +55,12 @@ interface State {
   markLessonComplete: (slug: string, xp: number) => Promise<void>;
   markQuizPassed: (slug: string, xp: number) => Promise<void>;
   markChallengeSolved: (slug: string, xp: number) => Promise<void>;
+  saveAssessment: (result: AssessmentResult) => Promise<void>;
 
   setLang: (l: Lang) => void;
   setTheme: (t: "light" | "dark") => void;
 }
 
-// Map a username to a synthetic email for Supabase auth (which requires email).
-// Admin keeps the existing seeded email so role assignment works.
 function usernameToEmail(raw: string): string {
   const u = raw.trim().toLowerCase();
   if (u === "admin") return "admin@gmail.com";
@@ -84,6 +99,9 @@ async function loadProfile(userId: string, email: string | undefined) {
       level: (profile?.level as User["level"]) ?? undefined,
       xp: profile?.xp ?? 0,
       onboarded: profile?.onboarded ?? (isAdmin ? true : false),
+      assessmentScore: profile?.assessment_score ?? null,
+      placementLevel: profile?.placement_level ?? null,
+      recommendedStartLesson: profile?.recommended_start_lesson ?? null,
     } as User,
     completedLessons: profile?.completed_lessons ?? [],
     passedQuizzes: profile?.passed_quizzes ?? [],
@@ -115,18 +133,11 @@ export const useAppStore = create<State>()(
             return;
           }
           const loaded = await loadProfile(session.user.id, session.user.email);
-          const okXp = typeof loaded.user.xp === "number" && !Number.isNaN(loaded.user.xp);
-          const okLessons = Array.isArray(loaded.completedLessons);
-          const okQuizzes = Array.isArray(loaded.passedQuizzes);
-          if (!okXp || !okLessons || !okQuizzes) {
-            throw new Error(`Invalid profile shape (xp=${okXp}, lessons=${okLessons}, quizzes=${okQuizzes})`);
-          }
           set({ ...loaded, authLoading: false });
         } catch (e) {
-          const msg = e instanceof Error ? e.message : String(e);
           console.error("[hydrate] failed", e);
           if (typeof window !== "undefined") {
-            toast.error("Failed to load your progress", { description: msg });
+            toast.error("Failed to load your progress", { description: e instanceof Error ? e.message : String(e) });
           }
           set({ authLoading: false });
         }
@@ -136,10 +147,7 @@ export const useAppStore = create<State>()(
         const u = normalizeUsername(username);
         const v = validateUsername(u);
         if (v) return { ok: false, error: v };
-        const { error } = await supabase.auth.signInWithPassword({
-          email: usernameToEmail(u),
-          password,
-        });
+        const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(u), password });
         if (error) return { ok: false, error: "Invalid username or password." };
         await get().hydrateFromSession();
         return { ok: true };
@@ -162,11 +170,7 @@ export const useAppStore = create<State>()(
           return { ok: false, error: msg };
         }
         if (!data.session) {
-          // Email confirmation is disabled, but just in case: sign in immediately.
-          const res = await supabase.auth.signInWithPassword({
-            email: usernameToEmail(u),
-            password,
-          });
+          const res = await supabase.auth.signInWithPassword({ email: usernameToEmail(u), password });
           if (res.error) return { ok: false, error: res.error.message };
         }
         await get().hydrateFromSession();
@@ -176,10 +180,7 @@ export const useAppStore = create<State>()(
       loginGuest: () => {
         set({
           user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true, specialization: "se" },
-          completedLessons: [],
-          passedQuizzes: [],
-          solvedChallenges: [],
-          authLoading: false,
+          completedLessons: [], passedQuizzes: [], solvedChallenges: [], authLoading: false,
         });
       },
 
@@ -217,19 +218,13 @@ export const useAppStore = create<State>()(
         const u = get().user;
         if (!u) return;
         const cur = get().completedLessons;
-        if (cur.includes(slug)) return; // already done — no XP, no toast
+        if (cur.includes(slug)) return;
         const next = [...cur, slug];
         const newXp = u.role === "student" ? u.xp + xp : u.xp;
-        set({
-          completedLessons: next,
-          user: { ...u, xp: newXp },
-        });
+        set({ completedLessons: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — lesson complete`);
         if (u.role !== "guest") {
-          await supabase
-            .from("profiles")
-            .update({ completed_lessons: next, xp: newXp })
-            .eq("id", u.id);
+          await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
         }
       },
 
@@ -243,10 +238,7 @@ export const useAppStore = create<State>()(
         set({ passedQuizzes: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — quiz passed!`);
         if (u.role !== "guest") {
-          await supabase
-            .from("profiles")
-            .update({ passed_quizzes: next, xp: newXp })
-            .eq("id", u.id);
+          await supabase.from("profiles").update({ passed_quizzes: next, xp: newXp }).eq("id", u.id);
         }
       },
 
@@ -260,11 +252,49 @@ export const useAppStore = create<State>()(
         set({ solvedChallenges: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — challenge solved!`);
         if (u.role !== "guest") {
-          await supabase
-            .from("profiles")
-            .update({ solved_challenges: next, xp: newXp })
-            .eq("id", u.id);
+          await supabase.from("profiles").update({ solved_challenges: next, xp: newXp }).eq("id", u.id);
         }
+      },
+
+      saveAssessment: async (result) => {
+        const u = get().user;
+        if (!u || u.role === "guest") return;
+        // Merge granted lessons (advanced placement) into local + DB state.
+        const mergedLessons = Array.from(new Set([...get().completedLessons, ...result.grantedLessons]));
+        const mergedQuizzes = Array.from(new Set([...get().passedQuizzes, ...result.grantedLessons]));
+        set({
+          completedLessons: mergedLessons,
+          passedQuizzes: mergedQuizzes,
+          user: {
+            ...u,
+            level: result.placementLevel,
+            assessmentScore: result.score,
+            placementLevel: result.placementLevel,
+            recommendedStartLesson: result.recommendedStartLesson,
+            onboarded: true,
+          },
+        });
+        await supabase.from("profiles").update({
+          level: result.placementLevel,
+          assessment_score: result.score,
+          placement_level: result.placementLevel,
+          recommended_start_lesson: result.recommendedStartLesson,
+          completed_lessons: mergedLessons,
+          passed_quizzes: mergedQuizzes,
+          onboarded: true,
+        }).eq("id", u.id);
+        await supabase.from("placement_assessments").insert({
+          user_id: u.id,
+          specialization: u.specialization ?? "se",
+          score: result.score,
+          total: result.total,
+          percentage: result.percentage,
+          placement_level: result.placementLevel,
+          recommended_start_lesson: result.recommendedStartLesson,
+          strengths: result.strengths,
+          weaknesses: result.weaknesses,
+          answers: result.answers,
+        });
       },
 
       setLang: (l) => {

@@ -301,6 +301,7 @@ export const useAppStore = create<State>()(
           weaknesses: result.weaknesses,
           answers: result.answers,
         });
+        await supabase.from("activity_events").insert({ user_id: u.id, kind: "assessment", slug: null, xp: 0 });
       },
 
       setLang: (l) => {

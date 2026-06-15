@@ -5,8 +5,10 @@ import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { motion } from "framer-motion";
 import { getTrackAlgos, findAlgorithm } from "@/lib/algorithms";
+import { fetchActivitySummary, type ActivitySummary } from "@/lib/activity";
+import { useEffect, useState } from "react";
 
-import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AlgoNova" }] }),

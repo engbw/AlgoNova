@@ -8,11 +8,12 @@ function modpow(base: bigint, exp: bigint, mod: bigint): bigint {
   return r;
 }
 function modInverse(e: number, phi: number): number {
-  let [g, x] = [phi, e]; let [a, b] = [0, 1];
-  while (b !== 0) { const q = Math.floor(g / b); [g, b] = [b, g - q * b]; [a, b === 0 ? 0 : 0, ] = [b, a - q * b] as any; }
-  // proper extended euclidean:
   let r0 = phi, r1 = e, s0 = 0, s1 = 1;
-  while (r1 !== 0) { const q = Math.floor(r0 / r1); [r0, r1] = [r1, r0 - q * r1]; [s0, s1] = [s1, s0 - q * s1]; }
+  while (r1 !== 0) {
+    const q = Math.floor(r0 / r1);
+    [r0, r1] = [r1, r0 - q * r1];
+    [s0, s1] = [s1, s0 - q * s1];
+  }
   return ((s0 % phi) + phi) % phi;
 }
 

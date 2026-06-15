@@ -29,6 +29,15 @@ function Dashboard() {
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
   const lang = i18n.language as "en" | "ar";
+
+  const [activity, setActivity] = useState<ActivitySummary | null>(null);
+  useEffect(() => {
+    if (user.role === "guest") return;
+    let cancelled = false;
+    fetchActivitySummary(user.id).then((s) => { if (!cancelled) setActivity(s); }).catch((e) => console.error("[activity]", e));
+    return () => { cancelled = true; };
+  }, [user.id, user.role, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
+
   
   // Continue Learning = recommended lesson from assessment (if not yet done),
   // else first incomplete lesson in the user's specialization track.

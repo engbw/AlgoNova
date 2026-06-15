@@ -221,10 +221,12 @@ export const useAppStore = create<State>()(
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
         const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        const earned = u.role === "student" ? xp : 0;
         set({ completedLessons: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — lesson complete`);
         if (u.role !== "guest") {
           await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
+          await supabase.from("activity_events").insert({ user_id: u.id, kind: "lesson", slug, xp: earned });
         }
       },
 
@@ -235,10 +237,12 @@ export const useAppStore = create<State>()(
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
         const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        const earned = u.role === "student" ? xp : 0;
         set({ passedQuizzes: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — quiz passed!`);
         if (u.role !== "guest") {
           await supabase.from("profiles").update({ passed_quizzes: next, xp: newXp }).eq("id", u.id);
+          await supabase.from("activity_events").insert({ user_id: u.id, kind: "quiz", slug, xp: earned });
         }
       },
 
@@ -249,10 +253,12 @@ export const useAppStore = create<State>()(
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
         const newXp = u.role === "student" ? u.xp + xp : u.xp;
+        const earned = u.role === "student" ? xp : 0;
         set({ solvedChallenges: next, user: { ...u, xp: newXp } });
         if (u.role === "student") toast.success(`+${xp} XP — challenge solved!`);
         if (u.role !== "guest") {
           await supabase.from("profiles").update({ solved_challenges: next, xp: newXp }).eq("id", u.id);
+          await supabase.from("activity_events").insert({ user_id: u.id, kind: "challenge", slug, xp: earned });
         }
       },
 

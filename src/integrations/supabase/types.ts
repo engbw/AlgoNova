@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_events: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          slug: string | null
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          slug?: string | null
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          slug?: string | null
+          user_id?: string
+          xp?: number
+        }
+        Relationships: []
+      }
       placement_assessments: {
         Row: {
           answers: Json

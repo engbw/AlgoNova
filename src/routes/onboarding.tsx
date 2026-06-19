@@ -37,19 +37,15 @@ function OnboardingPage() {
     setTimeout(() => setStep(2), 400);
   }
 
-  function startScratch() {
-    setLevel("beginner");
-    completeOnboarding();
+  async function startScratch() {
+    await setLevel("beginner");
+    await completeOnboarding();
     toast.success("Let's begin from Foundations");
     navigate({ to: "/algorithms" });
   }
 
   function takeAssessment() {
-    // Phase 2 will implement the assessment engine; for now place at intermediate
-    setLevel("intermediate");
-    completeOnboarding();
-    toast.success("Assessment coming soon — placed at Intermediate for now");
-    navigate({ to: "/algorithms" });
+    navigate({ to: "/assessment" });
   }
 
   return (

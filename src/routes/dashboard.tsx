@@ -5,8 +5,10 @@ import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { motion } from "framer-motion";
 import { getTrackAlgos, findAlgorithm } from "@/lib/algorithms";
-import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip } from "recharts";
-import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2 } from "lucide-react";
+import { fetchActivitySummary, type ActivitySummary } from "@/lib/activity";
+import { useEffect, useState } from "react";
+
+import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AlgoNova" }] }),
@@ -27,15 +29,26 @@ function Dashboard() {
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
   const lang = i18n.language as "en" | "ar";
-  // Continue Learning = first incomplete lesson in the user's specialization track.
-  const trackAlgos = getTrackAlgos(user.specialization);
-  const continueAlgo =
-    trackAlgos.find((a) => !completedLessons.includes(a.slug)) || trackAlgos[0] || findAlgorithm("logic-basics")!;
 
-  const weeklyData = [
-    { day: "Mon", xp: 40 }, { day: "Tue", xp: 80 }, { day: "Wed", xp: 60 },
-    { day: "Thu", xp: 120 }, { day: "Fri", xp: 90 }, { day: "Sat", xp: 50 }, { day: "Sun", xp: 30 },
-  ];
+  const [activity, setActivity] = useState<ActivitySummary | null>(null);
+  useEffect(() => {
+    if (user.role === "guest") return;
+    let cancelled = false;
+    fetchActivitySummary(user.id).then((s) => { if (!cancelled) setActivity(s); }).catch((e) => console.error("[activity]", e));
+    return () => { cancelled = true; };
+  }, [user.id, user.role, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
+
+  
+  // Continue Learning = recommended lesson from assessment (if not yet done),
+  // else first incomplete lesson in the user's specialization track.
+  const trackAlgos = getTrackAlgos(user.specialization);
+  const recommended = user.recommendedStartLesson ? findAlgorithm(user.recommendedStartLesson) : undefined;
+  const continueAlgo =
+    (recommended && !completedLessons.includes(recommended.slug) ? recommended : undefined) ||
+    trackAlgos.find((a) => !completedLessons.includes(a.slug)) ||
+    trackAlgos[0] ||
+    findAlgorithm("logic-basics")!;
+
 
   const trackDone = trackAlgos.filter((a) => completedLessons.includes(a.slug)).length;
   const phases = [
@@ -110,14 +123,30 @@ function Dashboard() {
           </div>
         </Link>
 
-        {/* Streak */}
+        {/* Streak (real) */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <div className="flex items-center gap-2">
             <Flame className="h-5 w-5 text-amber-500" />
             <span className="font-semibold">Streak</span>
           </div>
-          <div className="mt-3 font-display text-4xl font-bold gradient-text">1 day</div>
-          <p className="mt-1 text-xs text-muted-foreground">Come back tomorrow to grow your streak</p>
+          {user.role === "guest" ? (
+            <>
+              <div className="mt-3 font-display text-4xl font-bold gradient-text">—</div>
+              <p className="mt-1 text-xs text-muted-foreground">Sign in to start tracking your streak.</p>
+            </>
+          ) : !activity ? (
+            <>
+              <div className="mt-3 h-10 w-20 rounded bg-muted animate-pulse" />
+              <p className="mt-1 text-xs text-muted-foreground">Loading your activity…</p>
+            </>
+          ) : (
+            <>
+              <div className="mt-3 font-display text-4xl font-bold gradient-text">{activity.streak} {activity.streak === 1 ? "day" : "days"}</div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Longest: {activity.longest} {activity.longest === 1 ? "day" : "days"} · Active days: {activity.totalDays}
+              </p>
+            </>
+          )}
         </div>
       </div>
 
@@ -144,18 +173,82 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* Weekly activity (real) */}
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h3 className="font-display text-lg font-bold mb-4">{t("weeklyActivity")}</h3>
-          <div className="h-48">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weeklyData}>
-                <XAxis dataKey="day" stroke="var(--muted-foreground)" fontSize={12} />
-                <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }} />
-                <Bar dataKey="xp" fill="var(--primary)" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="flex items-center gap-2 mb-1">
+            <Calendar className="h-5 w-5 text-primary" />
+            <h3 className="font-display text-lg font-bold">This week</h3>
           </div>
+          <p className="text-xs text-muted-foreground mb-4">Lessons, quizzes, and XP per day — last 7 days.</p>
+          {user.role === "guest" ? (
+            <p className="text-sm text-muted-foreground">Sign in to see your activity chart.</p>
+          ) : !activity ? (
+            <div className="h-32 rounded bg-muted animate-pulse" />
+          ) : (
+            <WeeklyChart activity={activity} />
+          )}
         </div>
+      </div>
+
+      {/* Placement */}
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+        <h3 className="font-display text-lg font-bold mb-1">Your placement</h3>
+        <p className="text-xs text-muted-foreground mb-4">Based on your assessment.</p>
+        {user.placementLevel ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-1.5 text-sm font-semibold capitalize">
+              {user.placementLevel}
+            </div>
+            {typeof user.assessmentScore === "number" && (
+              <p className="text-sm text-muted-foreground">Score: <span className="font-mono font-bold text-foreground">{user.assessmentScore}</span></p>
+            )}
+            {recommended && (
+              <p className="text-sm text-muted-foreground">
+                Recommended start: <span className="font-semibold text-foreground">{recommended.name[lang]}</span>
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">Take the placement assessment to get a recommended starting lesson.</p>
+            <Link to="/assessment" className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-4 py-2 text-sm font-semibold shadow-glow">
+              Take assessment <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WeeklyChart({ activity }: { activity: ActivitySummary }) {
+  const max = Math.max(1, ...activity.days.map((d) => d.lessons + d.quizzes));
+  const totalXp = activity.days.reduce((s, d) => s + d.xp, 0);
+  const totalLessons = activity.days.reduce((s, d) => s + d.lessons, 0);
+  const totalQuizzes = activity.days.reduce((s, d) => s + d.quizzes, 0);
+  return (
+    <div>
+      <div className="flex items-end justify-between gap-2 h-32">
+        {activity.days.map((d) => {
+          const totalH = ((d.lessons + d.quizzes) / max) * 100;
+          const lessonH = d.lessons + d.quizzes > 0 ? (d.lessons / (d.lessons + d.quizzes)) * totalH : 0;
+          const quizH = totalH - lessonH;
+          return (
+            <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.date}: ${d.lessons} lessons · ${d.quizzes} quizzes · ${d.xp} XP`}>
+              <div className="text-[10px] font-mono font-bold text-muted-foreground h-3">{d.lessons + d.quizzes || ""}</div>
+              <div className="w-full flex flex-col-reverse h-24 rounded-md overflow-hidden bg-muted/40">
+                {lessonH > 0 && <div className="bg-primary" style={{ height: `${lessonH}%` }} />}
+                {quizH > 0 && <div className="bg-emerald-500" style={{ height: `${quizH}%` }} />}
+              </div>
+              <div className="text-[10px] font-semibold text-muted-foreground">{d.label}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-4 flex gap-4 text-xs flex-wrap items-center">
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />Lessons ({totalLessons})</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />Quizzes ({totalQuizzes})</span>
+        <span className="ms-auto font-mono font-bold text-primary">+{totalXp} XP this week</span>
       </div>
     </div>
   );

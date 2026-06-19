@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -18,20 +17,44 @@ export const Route = createFileRoute("/admin")({
   ),
 });
 
+type AdminRow = {
+  id: string; name: string; email: string; xp: number;
+  completed_lessons: string[]; passed_quizzes: string[];
+  specialization: string | null; placement_level: string | null;
+  updated_at: string; created_at: string;
+};
+
 function AdminDashboard() {
-  const [users, setUsers] = useState<{ email: string; name: string; id: string; xp: number }[]>([]);
+  const [rows, setRows] = useState<AdminRow[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     void supabase
       .from("profiles")
-      .select("id, name, email, xp")
-      .order("created_at", { ascending: false })
+      .select("id, name, email, xp, completed_lessons, passed_quizzes, specialization, placement_level, updated_at, created_at")
+      .order("updated_at", { ascending: false })
       .then(({ data }) => {
-        if (data) setUsers(data.map((u) => ({ id: u.id, name: u.name, email: u.email ?? "", xp: u.xp })));
+        if (data) setRows(data as unknown as AdminRow[]);
+        setLoading(false);
       });
   }, []);
 
-  const topAlgos = ALGORITHMS.slice(0, 6).map((a) => ({ name: a.name.en.split(" ")[0], views: Math.floor(Math.random() * 200) + 50 }));
+  // ── Real metrics from Supabase ────────────────────────────────────────────
+  const totalUsers = rows.length;
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const activeThisWeek = rows.filter((r) => new Date(r.updated_at).getTime() >= weekAgo).length;
+  const totalAlgorithms = ALGORITHMS.length;
+  const publishedAlgorithms = ALGORITHMS.filter((a) => a.hasFullPage).length;
+
+  // Real "top viewed" proxy: how many users completed each lesson.
+  const topAlgos = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of rows) for (const slug of r.completed_lessons ?? []) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    return ALGORITHMS
+      .map((a) => ({ slug: a.slug, name: a.name.en.split(" ")[0], completions: counts.get(a.slug) ?? 0 }))
+      .sort((a, b) => b.completions - a.completions)
+      .slice(0, 8);
+  }, [rows]);
 
   return (
     <div className="space-y-8">
@@ -42,29 +65,30 @@ function AdminDashboard() {
           <div>
             <p className="text-xs uppercase tracking-wider opacity-80">Admin</p>
             <h1 className="mt-1 font-display text-4xl font-bold">Control Center</h1>
-            <p className="mt-2 opacity-90">Manage users, content, and platform analytics</p>
+            <p className="mt-2 opacity-90">Real-time platform metrics from your database</p>
           </div>
           <div className="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase">Admin Access</div>
         </div>
       </motion.div>
 
       <div className="grid gap-4 sm:grid-cols-4">
-        <Stat icon={Users} label="Total users" value={users.length} />
-        <Stat icon={TrendingUp} label="Active this week" value={Math.max(1, Math.floor(users.length * 0.6))} />
-        <Stat icon={BookOpen} label="Algorithms" value={ALGORITHMS.length} />
-        <Stat icon={CheckCircle2} label="Published" value={ALGORITHMS.filter(a => a.hasFullPage).length} />
+        <Stat icon={Users} label="Total users" value={totalUsers} loading={loading} />
+        <Stat icon={TrendingUp} label="Active this week" value={activeThisWeek} loading={loading} />
+        <Stat icon={BookOpen} label="Algorithms" value={totalAlgorithms} />
+        <Stat icon={CheckCircle2} label="Published lessons" value={publishedAlgorithms} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h3 className="font-display text-lg font-bold mb-4">Top viewed algorithms</h3>
+          <h3 className="font-display text-lg font-bold mb-1">Most completed lessons</h3>
+          <p className="text-xs text-muted-foreground mb-4">Real completion counts across all students.</p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topAlgos}>
                 <XAxis dataKey="name" stroke="var(--muted-foreground)" fontSize={11} />
-                <YAxis stroke="var(--muted-foreground)" fontSize={11} />
+                <YAxis stroke="var(--muted-foreground)" fontSize={11} allowDecimals={false} />
                 <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12 }} />
-                <Bar dataKey="views" fill="var(--primary)" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="completions" fill="var(--primary)" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -72,20 +96,25 @@ function AdminDashboard() {
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <h3 className="font-display text-lg font-bold mb-4">Registered users</h3>
-          {users.length === 0 ? (
+          {loading ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">Loading…</p>
+          ) : rows.length === 0 ? (
             <p className="text-sm text-muted-foreground py-8 text-center">No registered students yet.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-72">
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
-                  <th className="py-2">Name</th><th className="py-2">Email</th><th className="py-2 text-right">XP</th>
+                <thead className="sticky top-0 bg-card"><tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
+                  <th className="py-2">Name</th><th className="py-2">Spec</th><th className="py-2">Level</th>
+                  <th className="py-2 text-right">Lessons</th><th className="py-2 text-right">XP</th>
                 </tr></thead>
                 <tbody>
-                  {users.map((u) => (
+                  {rows.map((u) => (
                     <tr key={u.id} className="border-b border-border last:border-0">
-                      <td className="py-3 font-semibold">{u.name}</td>
-                      <td className="py-3 text-muted-foreground">{u.email}</td>
-                      <td className="py-3 text-right font-mono text-primary">{u.xp}</td>
+                      <td className="py-2 font-semibold">{u.name}</td>
+                      <td className="py-2 text-muted-foreground uppercase text-xs">{u.specialization ?? "—"}</td>
+                      <td className="py-2 text-muted-foreground capitalize text-xs">{u.placement_level ?? "—"}</td>
+                      <td className="py-2 text-right text-xs">{(u.completed_lessons ?? []).length}</td>
+                      <td className="py-2 text-right font-mono text-primary">{u.xp}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -94,22 +123,15 @@ function AdminDashboard() {
           )}
         </div>
       </div>
-
-      <div className="rounded-3xl border-2 border-dashed border-border bg-card/50 p-8 text-center">
-        <h3 className="font-display text-xl font-bold">Algorithm / Quiz / Challenge management</h3>
-        <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-          Full CRUD interfaces for content management land in Phase 2 along with the level-assessment engine and progress monitoring per user.
-        </p>
-      </div>
     </div>
   );
 }
 
-function Stat({ icon: Icon, label, value }: { icon: any; label: string; value: number }) {
+function Stat({ icon: Icon, label, value, loading }: { icon: any; label: string; value: number; loading?: boolean }) {
   return (
     <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <Icon className="h-5 w-5 text-primary" />
-      <div className="mt-3 font-display text-3xl font-bold">{value}</div>
+      <div className="mt-3 font-display text-3xl font-bold">{loading ? "—" : value}</div>
       <div className="text-xs text-muted-foreground mt-1">{label}</div>
     </div>
   );

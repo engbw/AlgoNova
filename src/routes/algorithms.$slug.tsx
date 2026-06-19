@@ -9,13 +9,55 @@ import { programmingBasicsContent } from "@/lib/lessons/programming-basics";
 import { arraysContent } from "@/lib/lessons/arrays";
 import { binarySearchContent } from "@/lib/lessons/binary-search";
 import { bubbleSortContent } from "@/lib/lessons/bubble-sort";
+import { recursionContent } from "@/lib/lessons/recursion";
+import { linearSearchContent } from "@/lib/lessons/linear-search";
+import { bigOContent } from "@/lib/lessons/big-o";
+import { stackContent } from "@/lib/lessons/stack";
+import { queueContent } from "@/lib/lessons/queue";
+import { linkedListContent } from "@/lib/lessons/linked-list";
+import { hashTableContent } from "@/lib/lessons/hash-table";
+import { binaryTreeContent } from "@/lib/lessons/binary-tree";
+import { mergeSortContent } from "@/lib/lessons/merge-sort";
+import { quickSortContent } from "@/lib/lessons/quick-sort";
+import { bfsContent } from "@/lib/lessons/bfs";
+import { dfsContent } from "@/lib/lessons/dfs";
+import { dijkstraContent } from "@/lib/lessons/dijkstra";
+import { kMeansContent } from "@/lib/lessons/k-means";
+import { knnContent } from "@/lib/lessons/knn";
+import { gradientDescentContent } from "@/lib/lessons/gradient-descent";
+import { caesarCipherContent } from "@/lib/lessons/caesar-cipher";
+import { sha256Content } from "@/lib/lessons/sha-256";
+import { rsaBasicsContent } from "@/lib/lessons/rsa-basics";
+import { aStarContent } from "@/lib/lessons/a-star";
+import { collisionDetectionContent } from "@/lib/lessons/collision-detection";
 
 const LESSONS: Record<string, LessonContent> = {
   "logic-basics": logicBasicsContent,
   "programming-basics": programmingBasicsContent,
+  "recursion": recursionContent,
+  "big-o": bigOContent,
   "arrays": arraysContent,
+  "stack": stackContent,
+  "queue": queueContent,
+  "linked-list": linkedListContent,
+  "hash-table": hashTableContent,
+  "binary-tree": binaryTreeContent,
+  "linear-search": linearSearchContent,
   "binary-search": binarySearchContent,
   "bubble-sort": bubbleSortContent,
+  "merge-sort": mergeSortContent,
+  "quick-sort": quickSortContent,
+  "bfs": bfsContent,
+  "dfs": dfsContent,
+  "dijkstra": dijkstraContent,
+  "k-means": kMeansContent,
+  "knn": knnContent,
+  "gradient-descent": gradientDescentContent,
+  "caesar-cipher": caesarCipherContent,
+  "sha-256": sha256Content,
+  "rsa-basics": rsaBasicsContent,
+  "a-star": aStarContent,
+  "collision-detection": collisionDetectionContent,
 };
 
 export const Route = createFileRoute("/algorithms/$slug")({
@@ -32,6 +74,7 @@ function AlgoPage() {
   const algo = findAlgorithm(slug);
   const user = useAppStore((s) => s.user);
   const completed = useAppStore((s) => s.completedLessons);
+  const passed = useAppStore((s) => s.passedQuizzes);
 
   if (!algo) {
     return (
@@ -45,14 +88,12 @@ function AlgoPage() {
   const isAdmin = user?.role === "admin";
   const spec = user?.specialization;
 
-  // Spec gate (admins bypass)
   if (!isAdmin && !isLessonInSpec(algo, spec)) {
     return <OutOfSpecLesson algo={algo} />;
   }
 
-  // Lock gate (admins bypass)
   if (!isAdmin) {
-    const blocker = lockedBy(slug, spec, completed);
+    const blocker = lockedBy(slug, spec, completed, passed);
     if (blocker) {
       const prev = findAlgorithm(blocker);
       return <LockedLesson algo={algo} prerequisiteSlug={blocker} prerequisiteName={prev?.name.en ?? blocker} />;

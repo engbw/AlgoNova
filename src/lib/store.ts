@@ -217,6 +217,7 @@ export const useAppStore = create<State>()(
       markLessonComplete: async (slug, xp) => {
         const u = get().user;
         if (!u) return;
+        if (u.role === "guest") return; // guests: no persisted progress
         const cur = get().completedLessons;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];

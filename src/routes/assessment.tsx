@@ -63,10 +63,10 @@ function AssessmentPage() {
     setSaving(true);
     try {
       await saveAssessment(result);
-      toast.success(`Placement complete — ${result.placementLevel}`);
+      toast.success(trNH(`Placement complete — ${result.placementLevel}`));
       navigate({ to: "/algorithms/$slug", params: { slug: result.recommendedStartLesson } });
     } catch (e) {
-      toast.error("Could not save your assessment", { description: e instanceof Error ? e.message : String(e) });
+      toast.error(trNH("Could not save your assessment"), { description: e instanceof Error ? e.message : String(e) });
     } finally {
       setSaving(false);
     }

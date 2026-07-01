@@ -86,13 +86,15 @@ function AlgoPage() {
   }
 
   const isAdmin = user?.role === "admin";
+  const isGuest = user?.role === "guest";
+  const bypass = isAdmin || isGuest;
   const spec = user?.specialization;
 
-  if (!isAdmin && !isLessonInSpec(algo, spec)) {
+  if (!bypass && !isLessonInSpec(algo, spec)) {
     return <OutOfSpecLesson algo={algo} />;
   }
 
-  if (!isAdmin) {
+  if (!bypass) {
     const blocker = lockedBy(slug, spec, completed, passed);
     if (blocker) {
       const prev = findAlgorithm(blocker);

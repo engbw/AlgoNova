@@ -115,7 +115,8 @@ function AlgosIndex() {
           const isDone = completed.includes(a.slug);
           const blocker = bypass ? null : lockedBy(a.slug, spec, completed, passed);
           const locked = !!blocker;
-          const prevName = blocker ? findAlgorithm(blocker)?.name.en : null;
+          const prevAlgo = blocker ? findAlgorithm(blocker) : null;
+          const prevName = prevAlgo ? prevAlgo.name[lang] : null;
 
 
           const cardInner = (
@@ -127,12 +128,12 @@ function AlgosIndex() {
               <div className="absolute -top-12 -end-12 h-32 w-32 rounded-full bg-gradient-primary opacity-0 group-hover:opacity-15 blur-2xl transition" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                  {a.category}
+                  {tr(a.category)}
                 </div>
                 <div className="flex items-center gap-1.5">
                   {isAdmin && (
                     <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold uppercase">
-                      {SPEC_LABELS[a.specialization]}
+                      {tr(SPEC_LABELS[a.specialization])}
                     </span>
                   )}
                   <DifficultyBadge d={a.difficulty} />
@@ -147,18 +148,18 @@ function AlgosIndex() {
                 <span className="font-semibold text-primary">+{a.xp} XP</span>
                 {isDone ? (
                   <span className="text-emerald-500 font-semibold inline-flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3" /> Completed
+                    <CheckCircle2 className="h-3 w-3" /> {tr("Completed")}
                   </span>
                 ) : locked ? (
                   <span className="inline-flex items-center gap-1 text-muted-foreground">
-                    Complete <span className="font-semibold">{prevName}</span> first
+                    {tr("Complete")} <span className="font-semibold">{prevName}</span> {tr("first")}
                   </span>
                 ) : a.hasFullPage ? (
                   <span className="inline-flex items-center gap-1 text-primary font-semibold">
-                    <Sparkles className="h-3 w-3" /> Interactive
+                    <Sparkles className="h-3 w-3" /> {tr("Interactive")}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">Preview</span>
+                  <span className="text-muted-foreground">{tr("Preview")}</span>
                 )}
               </div>
             </div>
@@ -167,7 +168,7 @@ function AlgosIndex() {
           return (
             <motion.div key={a.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
               {locked ? (
-                <div title={`Complete ${prevName} to unlock`}>{cardInner}</div>
+                <div title={`${tr("Complete")} ${prevName} ${tr("first")}`}>{cardInner}</div>
               ) : (
                 <Link to="/algorithms/$slug" params={{ slug: a.slug }}>{cardInner}</Link>
               )}

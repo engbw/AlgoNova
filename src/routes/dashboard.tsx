@@ -22,9 +22,14 @@ export const Route = createFileRoute("/dashboard")({
 function Dashboard() {
   const { t, i18n } = useTranslation();
   const user = useAppStore((s) => s.user)!;
-  const completedLessons = useAppStore((s) => s.completedLessons);
-  const passedQuizzes = useAppStore((s) => s.passedQuizzes);
-  const solvedChallenges = useAppStore((s) => s.solvedChallenges);
+  const completedLessonsRaw = useAppStore((s) => s.completedLessons);
+  const passedQuizzesRaw = useAppStore((s) => s.passedQuizzes);
+  const solvedChallengesRaw = useAppStore((s) => s.solvedChallenges);
+  const isGuest = user.role === "guest";
+  // Guests never accumulate progress or XP — always render zeros.
+  const completedLessons = isGuest ? [] : completedLessonsRaw;
+  const passedQuizzes = isGuest ? [] : passedQuizzesRaw;
+  const solvedChallenges = isGuest ? [] : solvedChallengesRaw;
   const lvl = getLevel(user.xp);
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
@@ -32,11 +37,11 @@ function Dashboard() {
 
   const [activity, setActivity] = useState<ActivitySummary | null>(null);
   useEffect(() => {
-    if (user.role === "guest") return;
+    if (isGuest) return;
     let cancelled = false;
     fetchActivitySummary(user.id).then((s) => { if (!cancelled) setActivity(s); }).catch((e) => console.error("[activity]", e));
     return () => { cancelled = true; };
-  }, [user.id, user.role, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
+  }, [user.id, isGuest, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
 
   
   // Continue Learning = recommended lesson from assessment (if not yet done),

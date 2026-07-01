@@ -41,18 +41,20 @@ function AlgosIndex() {
   const passed = useAppStore((s) => s.passedQuizzes);
   const user = useAppStore((s) => s.user);
   const isAdmin = user?.role === "admin";
+  const isGuest = user?.role === "guest";
+  const bypass = isAdmin || isGuest;
   const spec = user?.specialization;
 
   const allowedCategories: Category[] = useMemo(
-    () => (isAdmin ? (Object.keys(CATEGORY_LABELS) as Category[]) : getSpecCategories(spec)),
-    [isAdmin, spec],
+    () => (bypass ? (Object.keys(CATEGORY_LABELS) as Category[]) : getSpecCategories(spec)),
+    [bypass, spec],
   );
 
   const visible = useMemo(() => {
-    if (isAdmin) return ALGORITHMS;
-    // Students/guests see only their track, in track order.
+    if (bypass) return ALGORITHMS;
+    // Students see only their track, in track order.
     return getTrack(spec).map((slug) => findAlgorithm(slug)!).filter(Boolean);
-  }, [isAdmin, spec]);
+  }, [bypass, spec]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();

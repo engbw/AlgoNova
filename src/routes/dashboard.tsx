@@ -22,6 +22,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const { t, i18n } = useTranslation();
+  const tr = useTr();
   const user = useAppStore((s) => s.user)!;
   const completedLessonsRaw = useAppStore((s) => s.completedLessons);
   const passedQuizzesRaw = useAppStore((s) => s.passedQuizzes);

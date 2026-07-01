@@ -138,7 +138,7 @@ export const useAppStore = create<State>()(
         } catch (e) {
           console.error("[hydrate] failed", e);
           if (typeof window !== "undefined") {
-            toast.error("Failed to load your progress", { description: e instanceof Error ? e.message : String(e) });
+            toast.error(tr("Failed to load your progress"), { description: e instanceof Error ? e.message : String(e) });
           }
           set({ authLoading: false });
         }

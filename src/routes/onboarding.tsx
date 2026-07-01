@@ -90,7 +90,7 @@ function OnboardingPage() {
         {step === 2 && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-4xl sm:text-5xl font-bold gradient-text">{t("pathQuestion")}</h1>
-            <p className="mt-3 text-muted-foreground">Both paths give you full access — pick what feels right.</p>
+            <p className="mt-3 text-muted-foreground">{tr("Both paths give you full access — pick what feels right.")}</p>
 
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               <PathCard

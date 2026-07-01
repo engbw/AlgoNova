@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useAppStore, type Specialization } from "@/lib/store";
@@ -9,6 +10,7 @@ import { findAlgorithm } from "@/lib/algorithms";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, XCircle, ClipboardCheck, ArrowRight, Trophy, Target, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
+import { useTr, tr as trNH } from "@/lib/i18n";
 
 export const Route = createFileRoute("/assessment")({
   head: () => ({ meta: [{ title: "Placement Assessment — AlgoNova" }] }),

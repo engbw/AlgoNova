@@ -7,6 +7,7 @@ import { ALGORITHMS } from "@/lib/algorithms";
 import { Users, BookOpen, TrendingUp, CheckCircle2 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin — AlgoNova" }] }),

@@ -111,7 +111,7 @@ function AlgosIndex() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((a, i) => {
           const isDone = completed.includes(a.slug);
-          const blocker = isAdmin ? null : lockedBy(a.slug, spec, completed, passed);
+          const blocker = bypass ? null : lockedBy(a.slug, spec, completed, passed);
           const locked = !!blocker;
           const prevName = blocker ? findAlgorithm(blocker)?.name.en : null;
 

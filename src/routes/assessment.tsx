@@ -81,10 +81,10 @@ function AssessmentPage() {
     <div className="max-w-3xl mx-auto space-y-6">
       <header className="rounded-3xl bg-gradient-primary p-6 text-primary-foreground shadow-glow">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wider opacity-80">
-          <ClipboardCheck className="h-4 w-4" /> Placement Assessment
+          <ClipboardCheck className="h-4 w-4" /> {tr("Placement Assessment")}
         </div>
-        <h1 className="mt-2 font-display text-3xl font-bold">Find your starting point</h1>
-        <p className="mt-1 text-sm opacity-90">{questions.length} questions · tailored to your specialization</p>
+        <h1 className="mt-2 font-display text-3xl font-bold">{tr("Find your starting point")}</h1>
+        <p className="mt-1 text-sm opacity-90">{questions.length} {tr("questions · tailored to your specialization")}</p>
         <div className="mt-4 h-2 w-full rounded-full bg-white/20 overflow-hidden">
           <motion.div initial={{ width: 0 }} animate={{ width: `${progress}%` }} className="h-full bg-white rounded-full" />
         </div>
@@ -93,10 +93,10 @@ function AssessmentPage() {
       <motion.div key={idx} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-card">
         <div className="flex items-center justify-between mb-4">
-          <span className="text-xs font-bold text-muted-foreground">Question {idx + 1} of {questions.length}</span>
-          <span className="text-[10px] font-bold uppercase rounded-full bg-muted px-2.5 py-1 text-primary">{q.topic}</span>
+          <span className="text-xs font-bold text-muted-foreground">{tr("Question")} {idx + 1} {tr("of")} {questions.length}</span>
+          <span className="text-[10px] font-bold uppercase rounded-full bg-muted px-2.5 py-1 text-primary">{tr(q.topic)}</span>
         </div>
-        <h2 className="font-display text-xl font-semibold">{q.q}</h2>
+        <h2 className="font-display text-xl font-semibold">{tr(q.q)}</h2>
         <div className="mt-5 space-y-2">
           {q.options.map((opt, i) => {
             const isPicked = i === picked;
@@ -110,7 +110,7 @@ function AssessmentPage() {
             return (
               <button key={i} disabled={submitted} onClick={() => pick(i)}
                 className={`w-full text-start px-4 py-3 rounded-xl border-2 transition flex items-center justify-between gap-3 ${cls}`}>
-                <span className="text-sm font-medium">{opt}</span>
+                <span className="text-sm font-medium">{tr(opt)}</span>
                 {submitted && correctI && <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" />}
                 {submitted && isPicked && !correctI && <XCircle className="h-5 w-5 text-rose-500 shrink-0" />}
               </button>
@@ -118,14 +118,14 @@ function AssessmentPage() {
           })}
         </div>
         <div className="mt-6 flex justify-between items-center">
-          <span className="text-xs text-muted-foreground">{submitted ? (isCorrect ? "Correct" : "Not quite") : "Pick the best answer"}</span>
+          <span className="text-xs text-muted-foreground">{submitted ? (isCorrect ? tr("Correct") : tr("Not quite")) : tr("Pick the best answer")}</span>
           {!submitted ? (
             <Button onClick={submit} disabled={picked === null} className="bg-gradient-primary text-primary-foreground">
-              Submit
+              {tr("Submit")}
             </Button>
           ) : (
             <Button onClick={nextQ} className="bg-gradient-primary text-primary-foreground">
-              {idx + 1 >= questions.length ? "See my placement" : "Next question"}
+              {idx + 1 >= questions.length ? tr("See my placement") : tr("Next question")}
             </Button>
           )}
         </div>

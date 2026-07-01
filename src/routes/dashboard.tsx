@@ -60,22 +60,22 @@ function Dashboard() {
   const trackDone = trackAlgos.filter((a) => completedLessons.includes(a.slug)).length;
   const phases = [
     {
-      name: "My Track",
+      name: tr("My Track"),
       total: trackAlgos.length,
       done: trackDone,
     },
     {
-      name: "Foundations",
+      name: tr("Foundations"),
       total: trackAlgos.filter((a) => a.category === "foundations").length,
       done: trackAlgos.filter((a) => a.category === "foundations" && completedLessons.includes(a.slug)).length,
     },
     {
-      name: "Data Structures",
+      name: tr("Data Structures"),
       total: trackAlgos.filter((a) => a.category === "data-structures").length,
       done: trackAlgos.filter((a) => a.category === "data-structures" && completedLessons.includes(a.slug)).length,
     },
     {
-      name: "Algorithms",
+      name: tr("Algorithms"),
       total: trackAlgos.filter((a) => ["sorting", "searching", "graph", "ai", "security", "game"].includes(a.category)).length,
       done: trackAlgos.filter((a) => ["sorting", "searching", "graph", "ai", "security", "game"].includes(a.category) && completedLessons.includes(a.slug)).length,
     },

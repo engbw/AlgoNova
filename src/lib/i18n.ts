@@ -370,7 +370,6 @@ export const CONTENT_AR: Record<string, string> = {
   // ── Common toasts / errors ────────────────────────────────────────────────
   "Progress could not be loaded": "تعذّر تحميل تقدّمك",
   "Failed to load your progress": "تعذّر تحميل تقدّمك",
-  "Let's begin from Foundations": "لنبدأ من الأساسيات",
 
   // ── Category labels used inline ───────────────────────────────────────────
   foundations: "الأساسيات",

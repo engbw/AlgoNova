@@ -77,12 +77,15 @@ function AlgoPage() {
   const user = useAppStore((s) => s.user);
   const completed = useAppStore((s) => s.completedLessons);
   const passed = useAppStore((s) => s.passedQuizzes);
+  const { i18n } = useTranslation();
+  const tr = useTr();
+  const lang = i18n.language as "en" | "ar";
 
   if (!algo) {
     return (
       <div className="text-center py-20">
-        <h2 className="text-2xl font-bold">Algorithm not found</h2>
-        <Link to="/algorithms" className="mt-4 inline-block text-primary">Back to algorithms</Link>
+        <h2 className="text-2xl font-bold">{tr("Algorithm not found")}</h2>
+        <Link to="/algorithms" className="mt-4 inline-block text-primary">{tr("Back to algorithms")}</Link>
       </div>
     );
   }
@@ -100,7 +103,7 @@ function AlgoPage() {
     const blocker = lockedBy(slug, spec, completed, passed);
     if (blocker) {
       const prev = findAlgorithm(blocker);
-      return <LockedLesson algo={algo} prerequisiteSlug={blocker} prerequisiteName={prev?.name.en ?? blocker} />;
+      return <LockedLesson algo={algo} prerequisiteSlug={blocker} prerequisiteName={prev?.name[lang] ?? blocker} />;
     }
   }
 

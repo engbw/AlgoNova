@@ -65,25 +65,25 @@ function AdminDashboard() {
         <div className="absolute inset-0 bg-gradient-hero opacity-40" />
         <div className="relative flex items-center justify-between">
           <div>
-            <p className="text-xs uppercase tracking-wider opacity-80">Admin</p>
-            <h1 className="mt-1 font-display text-4xl font-bold">Control Center</h1>
-            <p className="mt-2 opacity-90">Real-time platform metrics from your database</p>
+            <p className="text-xs uppercase tracking-wider opacity-80">{tr("Admin")}</p>
+            <h1 className="mt-1 font-display text-4xl font-bold">{tr("Control Center")}</h1>
+            <p className="mt-2 opacity-90">{tr("Real-time platform metrics from your database")}</p>
           </div>
-          <div className="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase">Admin Access</div>
+          <div className="rounded-full bg-white/20 px-4 py-2 text-xs font-bold uppercase">{tr("Admin Access")}</div>
         </div>
       </motion.div>
 
       <div className="grid gap-4 sm:grid-cols-4">
-        <Stat icon={Users} label="Total users" value={totalUsers} loading={loading} />
-        <Stat icon={TrendingUp} label="Active this week" value={activeThisWeek} loading={loading} />
-        <Stat icon={BookOpen} label="Algorithms" value={totalAlgorithms} />
-        <Stat icon={CheckCircle2} label="Published lessons" value={publishedAlgorithms} />
+        <Stat icon={Users} label={tr("Total users")} value={totalUsers} loading={loading} />
+        <Stat icon={TrendingUp} label={tr("Active this week")} value={activeThisWeek} loading={loading} />
+        <Stat icon={BookOpen} label={tr("Algorithms")} value={totalAlgorithms} />
+        <Stat icon={CheckCircle2} label={tr("Published lessons")} value={publishedAlgorithms} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h3 className="font-display text-lg font-bold mb-1">Most completed lessons</h3>
-          <p className="text-xs text-muted-foreground mb-4">Real completion counts across all students.</p>
+          <h3 className="font-display text-lg font-bold mb-1">{tr("Most completed lessons")}</h3>
+          <p className="text-xs text-muted-foreground mb-4">{tr("Real completion counts across all students.")}</p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topAlgos}>
@@ -97,24 +97,24 @@ function AdminDashboard() {
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <h3 className="font-display text-lg font-bold mb-4">Registered users</h3>
+          <h3 className="font-display text-lg font-bold mb-4">{tr("Registered users")}</h3>
           {loading ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">Loading…</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr("Loading…")}</p>
           ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-8 text-center">No registered students yet.</p>
+            <p className="text-sm text-muted-foreground py-8 text-center">{tr("No registered students yet.")}</p>
           ) : (
             <div className="overflow-x-auto max-h-72">
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-card"><tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
-                  <th className="py-2">Name</th><th className="py-2">Spec</th><th className="py-2">Level</th>
-                  <th className="py-2 text-right">Lessons</th><th className="py-2 text-right">XP</th>
+                  <th className="py-2">{tr("Name")}</th><th className="py-2">{tr("Spec")}</th><th className="py-2">{tr("Level")}</th>
+                  <th className="py-2 text-right">{tr("Lessons")}</th><th className="py-2 text-right">{tr("XP")}</th>
                 </tr></thead>
                 <tbody>
                   {rows.map((u) => (
                     <tr key={u.id} className="border-b border-border last:border-0">
                       <td className="py-2 font-semibold">{u.name}</td>
                       <td className="py-2 text-muted-foreground uppercase text-xs">{u.specialization ?? "—"}</td>
-                      <td className="py-2 text-muted-foreground capitalize text-xs">{u.placement_level ?? "—"}</td>
+                      <td className="py-2 text-muted-foreground capitalize text-xs">{u.placement_level ? tr(u.placement_level) : "—"}</td>
                       <td className="py-2 text-right text-xs">{(u.completed_lessons ?? []).length}</td>
                       <td className="py-2 text-right font-mono text-primary">{u.xp}</td>
                     </tr>

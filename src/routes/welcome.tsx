@@ -94,7 +94,7 @@ function WelcomePage() {
               {mode === "intro" && (
                 <motion.div key="intro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>
                   <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-primary">
-                    <Zap className="h-3 w-3" /> Interactive learning · v1.0
+                    <Zap className="h-3 w-3" /> {tr("Interactive learning · v1.0")}
                   </div>
                   <h1 className="font-display text-4xl sm:text-5xl font-bold leading-tight">
                     <span className="gradient-text">{t("welcome")}</span>
@@ -125,7 +125,7 @@ function WelcomePage() {
                     ].map(({ icon: Icon, label }) => (
                       <div key={label} className="rounded-2xl bg-card/60 border border-border/60 p-3">
                         <Icon className="mx-auto h-5 w-5 text-primary mb-1" />
-                        <div className="text-[11px] font-semibold text-muted-foreground">{label}</div>
+                        <div className="text-[11px] font-semibold text-muted-foreground">{tr(label)}</div>
                       </div>
                     ))}
                   </div>

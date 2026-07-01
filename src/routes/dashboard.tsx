@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { getTrackAlgos, findAlgorithm } from "@/lib/algorithms";
 import { fetchActivitySummary, type ActivitySummary } from "@/lib/activity";
 import { useEffect, useState } from "react";
+import { useTr } from "@/lib/i18n";
 
 import { ArrowRight, Trophy, Flame, BookOpen, CheckCircle2, Calendar } from "lucide-react";
 

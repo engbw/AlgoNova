@@ -291,7 +291,6 @@ export const CONTENT_AR: Record<string, string> = {
     "اجتز الاختبار أدناه لفتح الدرس التالي في مسارك بالكامل.",
   "You've already passed this quiz.": "لقد اجتزت هذا الاختبار بالفعل.",
   "is locked": "مقفل",
-  "Complete": "أكمل",
   "first to unlock this lesson.": "أولًا لفتح هذا الدرس.",
   "Open": "افتح",
   "Not in your specialization": "ليس ضمن تخصّصك",
@@ -332,7 +331,6 @@ export const CONTENT_AR: Record<string, string> = {
   Correct: "صحيح",
   "Not quite": "ليس تمامًا",
   "See my placement": "شاهد مستواي",
-  "Your placement": "مستواك",
   "Placement complete — beginner": "اكتمل التحديد — مبتدئ",
   "Placement complete — intermediate": "اكتمل التحديد — متوسّط",
   "Placement complete — advanced": "اكتمل التحديد — متقدّم",
@@ -650,7 +648,6 @@ export const CONTENT_AR: Record<string, string> = {
     "هل شيفرة قيصر متماثلة أم غير متماثلة؟",
   "Symmetric": "متماثلة",
   "Asymmetric": "غير متماثلة",
-  "Neither": "لا هذا ولا ذاك",
   "Which attack defeats Caesar instantly?":
     "أي هجوم يهزم قيصر فورًا؟",
   "Side-channel": "قناة جانبية",
@@ -717,7 +714,6 @@ export const CONTENT_AR: Record<string, string> = {
   "Shortest path on unweighted graph":
     "أقصر مسار على رسم غير موزون",
   "Topological sort": "ترتيب طوبولوجي",
-  "Sorting": "ترتيب",
   "Recursive DFS depth is bounded by…":
     "عمق DFS التعاودي محدود بـ…",
   "Longest path length": "طول أطول مسار",
@@ -822,7 +818,6 @@ export const CONTENT_AR: Record<string, string> = {
   "Roughly spherical and similar size":
     "شبه كروية ومتماثلة الحجم",
   "Hierarchical": "هرمية",
-  "Empty": "فارغة",
 
   // ── Lesson: knn ───────────────────────────────────────────────────────────
   "KNN is which type of algorithm?": "KNN أي نوع خوارزمية؟",
@@ -1100,7 +1095,6 @@ export const CONTENT_AR: Record<string, string> = {
   "Smaller": "أصغر",
   "In-order traversal of a BST gives values in…":
     "الاجتياز الترتيبي لـ BST يُعطي القيم بترتيب…",
-  "Reverse order": "معكوس",
   "Insertion order": "الإدراج",
   "Sorted order": "مرتّب",
   "Random order": "عشوائي",

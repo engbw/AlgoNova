@@ -116,6 +116,7 @@ function OnboardingPage() {
 }
 
 function PathCard({ icon: Icon, title, desc, onClick, accent }: { icon: any; title: string; desc: string; onClick: () => void; accent: string }) {
+  const tr = useTr();
   return (
     <motion.button onClick={onClick} whileHover={{ scale: 1.02, y: -4 }} whileTap={{ scale: 0.98 }}
       className="group text-start relative overflow-hidden rounded-3xl border-2 border-border bg-card p-8 shadow-card hover:border-primary/60 transition">
@@ -126,7 +127,7 @@ function PathCard({ icon: Icon, title, desc, onClick, accent }: { icon: any; tit
       <h3 className="relative mt-5 font-display text-xl font-bold">{title}</h3>
       <p className="relative mt-2 text-sm text-muted-foreground">{desc}</p>
       <div className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-        Choose this path <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
+        {tr("Choose this path")} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
       </div>
     </motion.button>
   );

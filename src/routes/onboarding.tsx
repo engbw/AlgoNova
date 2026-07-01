@@ -14,6 +14,7 @@ export const Route = createFileRoute("/onboarding")({
 
 function OnboardingPage() {
   const { t } = useTranslation();
+  const tr = useTr();
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
   const setSpec = useAppStore((s) => s.setSpecialization);

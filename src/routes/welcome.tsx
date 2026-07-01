@@ -60,10 +60,10 @@ function WelcomePage() {
     const res = await signIn(username, password);
     setSubmitting(false);
     if (!res.ok) {
-      toast.error(res.error || "Login failed");
+      toast.error(res.error || tr("Login failed"));
       return;
     }
-    toast.success("Welcome back!");
+    toast.success(tr("Welcome back!"));
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -72,10 +72,10 @@ function WelcomePage() {
     const res = await signUp(username, password);
     setSubmitting(false);
     if (!res.ok) {
-      toast.error(res.error || "Registration failed");
+      toast.error(res.error || tr("Registration failed"));
       return;
     }
-    toast.success("Account created!");
+    toast.success(tr("Account created!"));
   }
 
   return (

@@ -171,7 +171,7 @@ const ar: typeof en = {
   activeWeek: "النشطون هذا الأسبوع",
   topAlgorithms: "الخوارزميات الأكثر مشاهدة",
   passRates: "معدّلات النجاح في الاختبارات",
-  email_ar_placeholder: "البريد الإلكتروني",
+  
 };
 
 if (!i18n.isInitialized) {

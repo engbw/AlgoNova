@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { AppShell } from "@/components/AppShell";
 import { AuthGuard } from "@/components/AuthGuard";
 import { findAlgorithm, isLessonInSpec, lockedBy } from "@/lib/algorithms";
 import { useAppStore } from "@/lib/store";
+import { useTr } from "@/lib/i18n";
 import { LessonShell, LockedLesson, OutOfSpecLesson, ComingSoonLesson, type LessonContent } from "@/components/LessonShell";
 import { logicBasicsContent } from "@/lib/lessons/logic-basics";
 import { programmingBasicsContent } from "@/lib/lessons/programming-basics";

@@ -7,6 +7,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { ALGORITHMS, type Category, getTrack, lockedBy, findAlgorithm, getSpecCategories } from "@/lib/algorithms";
 import { Search, Lock, Sparkles, CheckCircle2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/algorithms/")({
   head: () => ({ meta: [{ title: "Algorithms — AlgoNova" }] }),

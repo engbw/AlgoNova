@@ -135,6 +135,9 @@ function AssessmentPage() {
 }
 
 function ReportView({ result, onContinue, saving }: { result: ScoredAssessment; onContinue: () => void; saving: boolean }) {
+  const { t, i18n } = useTranslation();
+  const tr = useTr();
+  const lang = i18n.language as "en" | "ar";
   const rec = findAlgorithm(result.recommendedStartLesson);
   const levelColor = {
     beginner: "from-emerald-500 to-teal-500",
@@ -147,35 +150,35 @@ function ReportView({ result, onContinue, saving }: { result: ScoredAssessment; 
       <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
         className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${levelColor} p-8 text-white shadow-glow`}>
         <Trophy className="h-10 w-10" />
-        <p className="mt-3 text-xs uppercase tracking-wider opacity-90">Your placement</p>
-        <h1 className="mt-1 font-display text-4xl font-bold capitalize">{result.placementLevel}</h1>
+        <p className="mt-3 text-xs uppercase tracking-wider opacity-90">{tr("Your placement")}</p>
+        <h1 className="mt-1 font-display text-4xl font-bold capitalize">{t(result.placementLevel)}</h1>
         <p className="mt-2 text-sm opacity-90">
-          You scored <span className="font-bold">{result.score}/{result.total}</span> ({result.percentage}%)
+          {tr("You scored")} <span className="font-bold">{result.score}/{result.total}</span> ({result.percentage}%)
         </p>
       </motion.header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <ReportCard title="Strengths" icon={Target} color="text-emerald-500" items={result.strengths} empty="Keep practicing across topics." />
-        <ReportCard title="To improve" icon={AlertTriangle} color="text-amber-500" items={result.weaknesses} empty="No weak spots detected — great!" />
+        <ReportCard title={tr("Strengths")} icon={Target} color="text-emerald-500" items={result.strengths} empty={tr("Keep practicing across topics.")} />
+        <ReportCard title={tr("To improve")} icon={AlertTriangle} color="text-amber-500" items={result.weaknesses} empty={tr("No weak spots detected — great!")} />
       </div>
 
       {rec && (
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-          <div className="text-xs font-semibold uppercase tracking-wider text-primary">Recommended starting lesson</div>
-          <h3 className="mt-2 font-display text-2xl font-bold">{rec.name.en}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{rec.summary.en}</p>
+          <div className="text-xs font-semibold uppercase tracking-wider text-primary">{tr("Recommended starting lesson")}</div>
+          <h3 className="mt-2 font-display text-2xl font-bold">{rec.name[lang]}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">{rec.summary[lang]}</p>
           {result.grantedLessons.length > 0 && (
             <p className="mt-3 text-xs text-muted-foreground">
-              ✓ {result.grantedLessons.length} earlier lessons unlocked as already-mastered.
+              ✓ {result.grantedLessons.length} {tr("earlier lessons unlocked as already-mastered.")}
             </p>
           )}
         </div>
       )}
 
       <div className="flex flex-wrap gap-3 justify-end">
-        <Link to="/dashboard" className="text-sm text-muted-foreground self-center">Skip for now</Link>
+        <Link to="/dashboard" className="text-sm text-muted-foreground self-center">{tr("Skip for now")}</Link>
         <Button onClick={onContinue} disabled={saving} className="bg-gradient-primary text-primary-foreground">
-          {saving ? "Saving…" : <>Start learning <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></>}
+          {saving ? tr("Saving…") : <>{tr("Start learning")} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></>}
         </Button>
       </div>
     </div>
@@ -183,6 +186,7 @@ function ReportView({ result, onContinue, saving }: { result: ScoredAssessment; 
 }
 
 function ReportCard({ title, icon: Icon, color, items, empty }: { title: string; icon: any; color: string; items: string[]; empty: string }) {
+  const tr = useTr();
   return (
     <div className="rounded-3xl border border-border bg-card p-5 shadow-card">
       <div className="flex items-center gap-2"><Icon className={`h-5 w-5 ${color}`} /><span className="font-semibold">{title}</span></div>
@@ -191,7 +195,7 @@ function ReportCard({ title, icon: Icon, color, items, empty }: { title: string;
       ) : (
         <ul className="mt-3 flex flex-wrap gap-1.5">
           {items.map((t) => (
-            <li key={t} className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{t}</li>
+            <li key={t} className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">{tr(t)}</li>
           ))}
         </ul>
       )}

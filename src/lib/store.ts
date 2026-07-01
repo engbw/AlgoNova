@@ -217,49 +217,43 @@ export const useAppStore = create<State>()(
       markLessonComplete: async (slug, xp) => {
         const u = get().user;
         if (!u) return;
+        if (u.role === "guest") return; // guests: no persisted progress
         const cur = get().completedLessons;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        const newXp = u.role === "student" ? u.xp + xp : u.xp;
-        const earned = u.role === "student" ? xp : 0;
+        const newXp = u.xp + xp;
         set({ completedLessons: next, user: { ...u, xp: newXp } });
-        if (u.role === "student") toast.success(`+${xp} XP — lesson complete`);
-        if (u.role !== "guest") {
-          await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
-          await supabase.from("activity_events").insert({ user_id: u.id, kind: "lesson", slug, xp: earned });
-        }
+        toast.success(`+${xp} XP — lesson complete`);
+        await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
+        await supabase.from("activity_events").insert({ user_id: u.id, kind: "lesson", slug, xp });
       },
 
       markQuizPassed: async (slug, xp) => {
         const u = get().user;
         if (!u) return;
+        if (u.role === "guest") return;
         const cur = get().passedQuizzes;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        const newXp = u.role === "student" ? u.xp + xp : u.xp;
-        const earned = u.role === "student" ? xp : 0;
+        const newXp = u.xp + xp;
         set({ passedQuizzes: next, user: { ...u, xp: newXp } });
-        if (u.role === "student") toast.success(`+${xp} XP — quiz passed!`);
-        if (u.role !== "guest") {
-          await supabase.from("profiles").update({ passed_quizzes: next, xp: newXp }).eq("id", u.id);
-          await supabase.from("activity_events").insert({ user_id: u.id, kind: "quiz", slug, xp: earned });
-        }
+        toast.success(`+${xp} XP — quiz passed!`);
+        await supabase.from("profiles").update({ passed_quizzes: next, xp: newXp }).eq("id", u.id);
+        await supabase.from("activity_events").insert({ user_id: u.id, kind: "quiz", slug, xp });
       },
 
       markChallengeSolved: async (slug, xp) => {
         const u = get().user;
         if (!u) return;
+        if (u.role === "guest") return;
         const cur = get().solvedChallenges;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        const newXp = u.role === "student" ? u.xp + xp : u.xp;
-        const earned = u.role === "student" ? xp : 0;
+        const newXp = u.xp + xp;
         set({ solvedChallenges: next, user: { ...u, xp: newXp } });
-        if (u.role === "student") toast.success(`+${xp} XP — challenge solved!`);
-        if (u.role !== "guest") {
-          await supabase.from("profiles").update({ solved_challenges: next, xp: newXp }).eq("id", u.id);
-          await supabase.from("activity_events").insert({ user_id: u.id, kind: "challenge", slug, xp: earned });
-        }
+        toast.success(`+${xp} XP — challenge solved!`);
+        await supabase.from("profiles").update({ solved_challenges: next, xp: newXp }).eq("id", u.id);
+        await supabase.from("activity_events").insert({ user_id: u.id, kind: "challenge", slug, xp });
       },
 
       saveAssessment: async (result) => {

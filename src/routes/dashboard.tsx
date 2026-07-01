@@ -22,9 +22,14 @@ export const Route = createFileRoute("/dashboard")({
 function Dashboard() {
   const { t, i18n } = useTranslation();
   const user = useAppStore((s) => s.user)!;
-  const completedLessons = useAppStore((s) => s.completedLessons);
-  const passedQuizzes = useAppStore((s) => s.passedQuizzes);
-  const solvedChallenges = useAppStore((s) => s.solvedChallenges);
+  const completedLessonsRaw = useAppStore((s) => s.completedLessons);
+  const passedQuizzesRaw = useAppStore((s) => s.passedQuizzes);
+  const solvedChallengesRaw = useAppStore((s) => s.solvedChallenges);
+  const isGuest = user.role === "guest";
+  // Guests never accumulate progress or XP — always render zeros.
+  const completedLessons = isGuest ? [] : completedLessonsRaw;
+  const passedQuizzes = isGuest ? [] : passedQuizzesRaw;
+  const solvedChallenges = isGuest ? [] : solvedChallengesRaw;
   const lvl = getLevel(user.xp);
   const pct = user.role === "student" ? Math.min(100, ((user.xp - lvl.min) / Math.max(1, lvl.max - lvl.min)) * 100) : 0;
 
@@ -32,11 +37,11 @@ function Dashboard() {
 
   const [activity, setActivity] = useState<ActivitySummary | null>(null);
   useEffect(() => {
-    if (user.role === "guest") return;
+    if (isGuest) return;
     let cancelled = false;
     fetchActivitySummary(user.id).then((s) => { if (!cancelled) setActivity(s); }).catch((e) => console.error("[activity]", e));
     return () => { cancelled = true; };
-  }, [user.id, user.role, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
+  }, [user.id, isGuest, completedLessons.length, passedQuizzes.length, solvedChallenges.length]);
 
   
   // Continue Learning = recommended lesson from assessment (if not yet done),
@@ -114,11 +119,11 @@ function Dashboard() {
           className="lg:col-span-2 group relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card hover:shadow-glow transition">
           <div className="absolute -top-16 -end-16 h-48 w-48 rounded-full bg-gradient-primary opacity-10 blur-3xl group-hover:opacity-20 transition" />
           <div className="relative">
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">{t("continueLearning")}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-primary">{isGuest ? "Start Learning" : t("continueLearning")}</div>
             <h3 className="mt-2 font-display text-2xl font-bold">{continueAlgo.name[lang]}</h3>
             <p className="mt-2 text-sm text-muted-foreground">{continueAlgo.summary[lang]}</p>
             <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              Continue <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
+              {isGuest ? "Start" : "Continue"} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
             </div>
           </div>
         </Link>

@@ -221,14 +221,11 @@ export const useAppStore = create<State>()(
         const cur = get().completedLessons;
         if (cur.includes(slug)) return;
         const next = [...cur, slug];
-        const newXp = u.role === "student" ? u.xp + xp : u.xp;
-        const earned = u.role === "student" ? xp : 0;
+        const newXp = u.xp + xp;
         set({ completedLessons: next, user: { ...u, xp: newXp } });
-        if (u.role === "student") toast.success(`+${xp} XP — lesson complete`);
-        if (u.role !== "guest") {
-          await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
-          await supabase.from("activity_events").insert({ user_id: u.id, kind: "lesson", slug, xp: earned });
-        }
+        toast.success(`+${xp} XP — lesson complete`);
+        await supabase.from("profiles").update({ completed_lessons: next, xp: newXp }).eq("id", u.id);
+        await supabase.from("activity_events").insert({ user_id: u.id, kind: "lesson", slug, xp });
       },
 
       markQuizPassed: async (slug, xp) => {

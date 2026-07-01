@@ -184,11 +184,11 @@ function Dashboard() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <div className="flex items-center gap-2 mb-1">
             <Calendar className="h-5 w-5 text-primary" />
-            <h3 className="font-display text-lg font-bold">This week</h3>
+            <h3 className="font-display text-lg font-bold">{tr("This week")}</h3>
           </div>
-          <p className="text-xs text-muted-foreground mb-4">Lessons, quizzes, and XP per day — last 7 days.</p>
+          <p className="text-xs text-muted-foreground mb-4">{tr("Lessons, quizzes, and XP per day — last 7 days.")}</p>
           {user.role === "guest" ? (
-            <p className="text-sm text-muted-foreground">Sign in to see your activity chart.</p>
+            <p className="text-sm text-muted-foreground">{tr("Sign in to see your activity chart.")}</p>
           ) : !activity ? (
             <div className="h-32 rounded bg-muted animate-pulse" />
           ) : (
@@ -199,27 +199,27 @@ function Dashboard() {
 
       {/* Placement */}
       <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
-        <h3 className="font-display text-lg font-bold mb-1">Your placement</h3>
-        <p className="text-xs text-muted-foreground mb-4">Based on your assessment.</p>
+        <h3 className="font-display text-lg font-bold mb-1">{tr("Your placement")}</h3>
+        <p className="text-xs text-muted-foreground mb-4">{tr("Based on your assessment.")}</p>
         {user.placementLevel ? (
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-4 py-1.5 text-sm font-semibold capitalize">
-              {user.placementLevel}
+              {t(user.placementLevel)}
             </div>
             {typeof user.assessmentScore === "number" && (
-              <p className="text-sm text-muted-foreground">Score: <span className="font-mono font-bold text-foreground">{user.assessmentScore}</span></p>
+              <p className="text-sm text-muted-foreground">{tr("Score:")} <span className="font-mono font-bold text-foreground">{user.assessmentScore}</span></p>
             )}
             {recommended && (
               <p className="text-sm text-muted-foreground">
-                Recommended start: <span className="font-semibold text-foreground">{recommended.name[lang]}</span>
+                {tr("Recommended start:")} <span className="font-semibold text-foreground">{recommended.name[lang]}</span>
               </p>
             )}
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">Take the placement assessment to get a recommended starting lesson.</p>
+            <p className="text-sm text-muted-foreground">{tr("Take the placement assessment to get a recommended starting lesson.")}</p>
             <Link to="/assessment" className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-4 py-2 text-sm font-semibold shadow-glow">
-              Take assessment <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              {tr("Take assessment")} <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
         )}

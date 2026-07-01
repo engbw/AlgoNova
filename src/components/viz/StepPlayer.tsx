@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Play, Pause, SkipForward, SkipBack, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTr } from "@/lib/i18n";
 
 /**
  * Generic interactive step player.
@@ -20,6 +21,7 @@ export function StepPlayer<T>({
   initialSpeed?: number;
   height?: string;
 }) {
+  const tr = useTr();
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(initialSpeed);
@@ -42,7 +44,7 @@ export function StepPlayer<T>({
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={() => setPlaying((p) => !p)} className="bg-gradient-primary text-primary-foreground">
           {playing ? <Pause className="h-4 w-4 me-1" /> : <Play className="h-4 w-4 me-1" />}
-          {playing ? "Pause" : "Play"}
+          {playing ? tr("Pause") : tr("Play")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => { setPlaying(false); setIdx((i) => Math.max(0, i - 1)); }}>
           <SkipBack className="h-4 w-4" />
@@ -54,7 +56,7 @@ export function StepPlayer<T>({
           <RotateCcw className="h-4 w-4" />
         </Button>
         <div className="ms-auto text-xs font-mono text-muted-foreground">
-          Step {idx + 1} / {steps.length}
+          {tr("Step")} {idx + 1} / {steps.length}
         </div>
       </div>
 
@@ -67,7 +69,7 @@ export function StepPlayer<T>({
       )}
 
       <div className="mt-4">
-        <label className="text-xs font-semibold text-muted-foreground">Speed: {speed}ms / step</label>
+        <label className="text-xs font-semibold text-muted-foreground">{tr("Speed:")} {speed}{tr("ms / step")}</label>
         <input
           type="range" min={150} max={1500} step={50}
           value={speed} onChange={(e) => setSpeed(parseInt(e.target.value))}

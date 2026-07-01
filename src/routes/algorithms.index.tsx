@@ -76,11 +76,11 @@ function AlgosIndex() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-display text-4xl font-bold"><span className="gradient-text">Algorithms</span></h1>
+        <h1 className="font-display text-4xl font-bold"><span className="gradient-text">{t("algorithms")}</span></h1>
         <p className="mt-2 text-muted-foreground">
           {isAdmin
-            ? "Admin view — every lesson across all specializations."
-            : "Your specialization track. Complete lessons in order to unlock the next."}
+            ? tr("Admin view — every lesson across all specializations.")
+            : tr("Your specialization track. Complete lessons in order to unlock the next.")}
         </p>
       </div>
 
@@ -90,7 +90,7 @@ function AlgosIndex() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name, category…"
+            placeholder={tr("Search by name, category…")}
             className="w-full h-11 rounded-2xl bg-card border border-border ps-10 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
@@ -107,7 +107,7 @@ function AlgosIndex() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="text-center py-20 text-muted-foreground">No algorithms match your search.</div>
+        <div className="text-center py-20 text-muted-foreground">{tr("No algorithms match your search.")}</div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

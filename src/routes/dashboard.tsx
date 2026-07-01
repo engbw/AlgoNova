@@ -119,11 +119,11 @@ function Dashboard() {
           className="lg:col-span-2 group relative overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-card hover:shadow-glow transition">
           <div className="absolute -top-16 -end-16 h-48 w-48 rounded-full bg-gradient-primary opacity-10 blur-3xl group-hover:opacity-20 transition" />
           <div className="relative">
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">{t("continueLearning")}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-primary">{isGuest ? "Start Learning" : t("continueLearning")}</div>
             <h3 className="mt-2 font-display text-2xl font-bold">{continueAlgo.name[lang]}</h3>
             <p className="mt-2 text-sm text-muted-foreground">{continueAlgo.summary[lang]}</p>
             <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              Continue <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
+              {isGuest ? "Start" : "Continue"} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
             </div>
           </div>
         </Link>

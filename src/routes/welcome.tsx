@@ -182,11 +182,11 @@ function WelcomePage() {
         </div>
 
         <div className="relative hidden md:flex items-center justify-center p-8 order-1 md:order-2" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt="Student learning algorithms on a laptop" className="w-full max-w-2xl h-auto object-contain" />
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="w-full max-w-2xl h-auto object-contain" />
         </div>
 
         <div className="md:hidden order-1 px-6 py-8 flex justify-center" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt="Student learning algorithms on a laptop" className="mx-auto w-full max-w-sm h-auto object-contain" />
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="mx-auto w-full max-w-sm h-auto object-contain" />
         </div>
       </div>
     </div>

@@ -69,8 +69,8 @@ function AlgosIndex() {
   }, [visible, q, cat, allowedCategories]);
 
   const CATEGORIES: { key: "all" | Category; label: string }[] = [
-    { key: "all", label: "All" },
-    ...allowedCategories.map((c) => ({ key: c, label: CATEGORY_LABELS[c] })),
+    { key: "all", label: tr("All") },
+    ...allowedCategories.map((c) => ({ key: c, label: tr(CATEGORY_LABELS[c]) })),
   ];
 
   return (

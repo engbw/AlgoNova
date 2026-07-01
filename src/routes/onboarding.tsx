@@ -62,7 +62,7 @@ function OnboardingPage() {
         {step === 1 && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-4xl sm:text-5xl font-bold gradient-text">{t("specQuestion")}</h1>
-            <p className="mt-3 text-muted-foreground">Pick the track that aligns with your goals — you can dive into others later.</p>
+            <p className="mt-3 text-muted-foreground">{tr("Pick the track that aligns with your goals — you can dive into others later.")}</p>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               {specs.map(({ id, icon: Icon, titleKey, descKey, tint }) => (

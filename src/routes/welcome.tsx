@@ -137,20 +137,20 @@ function WelcomePage() {
                   <button type="button" onClick={() => setMode("intro")} className="text-sm text-muted-foreground hover:text-primary">← {t("back")}</button>
                   <h2 className="font-display text-3xl font-bold gradient-text">{t("login")}</h2>
                   <div className="space-y-2">
-                    <Label>Username</Label>
-                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="your_username" autoComplete="username" />
+                    <Label>{t("username")}</Label>
+                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder={tr("your_username")} autoComplete="username" />
                   </div>
                   <div className="space-y-2">
                     <Label>{t("password")}</Label>
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
                   </div>
                   <Button type="submit" disabled={submitting} className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
-                    {submitting ? "Signing in…" : t("signIn")}
+                    {submitting ? tr("Signing in…") : t("signIn")}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground">
-                    No account?{" "}
+                    {tr("No account?")}{" "}
                     <button type="button" onClick={() => setMode("register")} className="text-primary font-semibold hover:underline">
-                      Register
+                      {t("register")}
                     </button>
                   </p>
                 </motion.form>
@@ -161,19 +161,19 @@ function WelcomePage() {
                   <button type="button" onClick={() => setMode("intro")} className="text-sm text-muted-foreground hover:text-primary">← {t("back")}</button>
                   <h2 className="font-display text-3xl font-bold gradient-text">{t("register")}</h2>
                   <div className="space-y-2">
-                    <Label>Username</Label>
-                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="3+ chars, letters/numbers/_" autoComplete="username" minLength={3} />
+                    <Label>{t("username")}</Label>
+                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder={tr("3+ chars, letters/numbers/_")} autoComplete="username" minLength={3} />
                   </div>
                   <div className="space-y-2">
                     <Label>{t("password")}</Label>
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" />
-                    <p className="text-xs text-muted-foreground">At least 6 characters.</p>
+                    <p className="text-xs text-muted-foreground">{tr("At least 6 characters.")}</p>
                   </div>
                   <Button type="submit" disabled={submitting} className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
-                    {submitting ? "Creating account…" : t("signUp")}
+                    {submitting ? tr("Creating account…") : t("signUp")}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground">
-                    No email verification required — you'll be signed in immediately.
+                    {tr("No email verification required — you'll be signed in immediately.")}
                   </p>
                 </motion.form>
               )}

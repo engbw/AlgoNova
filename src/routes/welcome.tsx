@@ -25,6 +25,7 @@ type Mode = "intro" | "login" | "register";
 
 function WelcomePage() {
   const { t, i18n } = useTranslation();
+  const tr = useTr();
   const navigate = useNavigate();
   const lang = useAppStore((s) => s.lang);
   const setLang = useAppStore((s) => s.setLang);

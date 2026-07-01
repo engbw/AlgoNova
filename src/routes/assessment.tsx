@@ -22,6 +22,7 @@ export const Route = createFileRoute("/assessment")({
 });
 
 function AssessmentPage() {
+  const tr = useTr();
   const user = useAppStore((s) => s.user)!;
   const saveAssessment = useAppStore((s) => s.saveAssessment);
   const navigate = useNavigate();

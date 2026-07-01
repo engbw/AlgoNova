@@ -229,6 +229,7 @@ function Dashboard() {
 }
 
 function WeeklyChart({ activity }: { activity: ActivitySummary }) {
+  const tr = useTr();
   const max = Math.max(1, ...activity.days.map((d) => d.lessons + d.quizzes));
   const totalXp = activity.days.reduce((s, d) => s + d.xp, 0);
   const totalLessons = activity.days.reduce((s, d) => s + d.lessons, 0);
@@ -241,7 +242,7 @@ function WeeklyChart({ activity }: { activity: ActivitySummary }) {
           const lessonH = d.lessons + d.quizzes > 0 ? (d.lessons / (d.lessons + d.quizzes)) * totalH : 0;
           const quizH = totalH - lessonH;
           return (
-            <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.date}: ${d.lessons} lessons · ${d.quizzes} quizzes · ${d.xp} XP`}>
+            <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5" title={`${d.date}: ${d.lessons} · ${d.quizzes} · ${d.xp} XP`}>
               <div className="text-[10px] font-mono font-bold text-muted-foreground h-3">{d.lessons + d.quizzes || ""}</div>
               <div className="w-full flex flex-col-reverse h-24 rounded-md overflow-hidden bg-muted/40">
                 {lessonH > 0 && <div className="bg-primary" style={{ height: `${lessonH}%` }} />}
@@ -253,9 +254,9 @@ function WeeklyChart({ activity }: { activity: ActivitySummary }) {
         })}
       </div>
       <div className="mt-4 flex gap-4 text-xs flex-wrap items-center">
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />Lessons ({totalLessons})</span>
-        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />Quizzes ({totalQuizzes})</span>
-        <span className="ms-auto font-mono font-bold text-primary">+{totalXp} XP this week</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-primary" />{tr("Lessons")} ({totalLessons})</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />{tr("Quizzes")} ({totalQuizzes})</span>
+        <span className="ms-auto font-mono font-bold text-primary">+{totalXp} {tr("XP this week")}</span>
       </div>
     </div>
   );

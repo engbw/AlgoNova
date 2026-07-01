@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useAppStore, type Specialization } from "@/lib/store";
 import { Code2, Brain, Shield, Gamepad2, Rocket, ClipboardCheck, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { useTr, tr as trNH } from "@/lib/i18n";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [{ title: "Get started — AlgoNova" }] }),

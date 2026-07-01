@@ -134,23 +134,23 @@ function Dashboard() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <div className="flex items-center gap-2">
             <Flame className="h-5 w-5 text-amber-500" />
-            <span className="font-semibold">Streak</span>
+            <span className="font-semibold">{tr("Streak")}</span>
           </div>
           {user.role === "guest" ? (
             <>
               <div className="mt-3 font-display text-4xl font-bold gradient-text">—</div>
-              <p className="mt-1 text-xs text-muted-foreground">Sign in to start tracking your streak.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tr("Sign in to start tracking your streak.")}</p>
             </>
           ) : !activity ? (
             <>
               <div className="mt-3 h-10 w-20 rounded bg-muted animate-pulse" />
-              <p className="mt-1 text-xs text-muted-foreground">Loading your activity…</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tr("Loading your activity…")}</p>
             </>
           ) : (
             <>
-              <div className="mt-3 font-display text-4xl font-bold gradient-text">{activity.streak} {activity.streak === 1 ? "day" : "days"}</div>
+              <div className="mt-3 font-display text-4xl font-bold gradient-text">{activity.streak} {activity.streak === 1 ? tr("day") : tr("days")}</div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Longest: {activity.longest} {activity.longest === 1 ? "day" : "days"} · Active days: {activity.totalDays}
+                {tr("Longest:")} {activity.longest} {activity.longest === 1 ? tr("day") : tr("days")} · {tr("Active days:")} {activity.totalDays}
               </p>
             </>
           )}

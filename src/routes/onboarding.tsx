@@ -54,9 +54,9 @@ function OnboardingPage() {
     <div className="min-h-screen bg-background bg-gradient-hero">
       <div className="mx-auto max-w-5xl px-4 py-12 sm:py-20">
         <div className="mb-12 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <span className={step === 1 ? "text-primary" : ""}>1. Specialization</span>
+          <span className={step === 1 ? "text-primary" : ""}>{tr("1. Specialization")}</span>
           <span>→</span>
-          <span className={step === 2 ? "text-primary" : ""}>2. Path</span>
+          <span className={step === 2 ? "text-primary" : ""}>{tr("2. Path")}</span>
         </div>
 
         {step === 1 && (

@@ -34,7 +34,8 @@ const SPEC_LABELS: Record<string, string> = {
 };
 
 function AlgosIndex() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tr = useTr();
   const lang = i18n.language as "en" | "ar";
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<"all" | Category>("all");

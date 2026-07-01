@@ -5,6 +5,7 @@ import { ArrowLeft, Sparkles, CheckCircle2, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/lib/store";
 import { Quiz, type QuizQuestion } from "@/components/Quiz";
+import { useTr } from "@/lib/i18n";
 import type { Algorithm } from "@/lib/algorithms";
 
 export interface LessonContent {
@@ -18,6 +19,7 @@ export interface LessonContent {
 
 export function LessonShell({ algo, content }: { algo: Algorithm; content: LessonContent }) {
   const { i18n } = useTranslation();
+  const tr = useTr();
   const lang = i18n.language as "en" | "ar";
   const completedLessons = useAppStore((s) => s.completedLessons);
   const passedQuizzes = useAppStore((s) => s.passedQuizzes);
@@ -31,7 +33,7 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
   return (
     <article className="space-y-8">
       <Link to="/algorithms" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> All algorithms
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {tr("All algorithms")}
       </Link>
 
       <motion.header initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
@@ -39,12 +41,12 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
         <div className="absolute -top-20 -end-20 h-64 w-64 rounded-full bg-gradient-primary opacity-10 blur-3xl" />
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase">
-            <span className="rounded-full bg-muted px-3 py-1 text-primary">{algo.category}</span>
-            <span className="rounded-full bg-muted px-3 py-1 text-amber-600 dark:text-amber-400">{algo.difficulty}</span>
+            <span className="rounded-full bg-muted px-3 py-1 text-primary">{tr(algo.category)}</span>
+            <span className="rounded-full bg-muted px-3 py-1 text-amber-600 dark:text-amber-400">{tr(algo.difficulty)}</span>
             <span className="rounded-full bg-gradient-primary px-3 py-1 text-primary-foreground">+{algo.xp} XP</span>
             {lessonDone && (
               <span className="rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-3 py-1 inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3" /> Completed
+                <CheckCircle2 className="h-3 w-3" /> {tr("Completed")}
               </span>
             )}
           </div>
@@ -55,10 +57,9 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
         </div>
       </motion.header>
 
-      {/* Explanation */}
       <section className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-card">
         <h2 className="font-display text-2xl font-bold flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-primary" /> Explanation
+          <Sparkles className="h-5 w-5 text-primary" /> {tr("Explanation")}
         </h2>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground whitespace-pre-line">
           {content.explanation[lang]}
@@ -75,18 +76,16 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
         )}
       </section>
 
-      {/* Visualization */}
       {content.visual && (
         <section className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-card">
-          <h2 className="font-display text-2xl font-bold mb-4">Interactive Demo</h2>
+          <h2 className="font-display text-2xl font-bold mb-4">{tr("Interactive Demo")}</h2>
           {content.visual}
         </section>
       )}
 
-      {/* Code samples */}
       {content.code && content.code.length > 0 && (
         <section className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-card">
-          <h2 className="font-display text-2xl font-bold mb-4">Code</h2>
+          <h2 className="font-display text-2xl font-bold mb-4">{tr("Code")}</h2>
           <div className="space-y-4">
             {content.code.map((c) => (
               <div key={c.lang}>
@@ -100,31 +99,29 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
         </section>
       )}
 
-      {/* Completion */}
       <section className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-card text-center">
         {lessonDone ? (
           <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-5 py-2.5 font-semibold">
-            <CheckCircle2 className="h-5 w-5" /> Lesson completed
+            <CheckCircle2 className="h-5 w-5" /> {tr("Lesson completed")}
           </div>
         ) : (
           <button
             onClick={() => markLesson(algo.slug, algo.xp)}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-6 py-3 text-sm font-semibold shadow-glow hover:opacity-95"
           >
-            <CheckCircle2 className="h-5 w-5" /> Mark lesson complete (+{algo.xp} XP)
+            <CheckCircle2 className="h-5 w-5" /> {tr("Mark lesson complete")} (+{algo.xp} XP)
           </button>
         )}
         <p className="mt-3 text-xs text-muted-foreground">
-          Pass the quiz below to fully unlock the next lesson in your track.
+          {tr("Pass the quiz below to fully unlock the next lesson in your track.")}
         </p>
       </section>
 
-      {/* Quiz */}
       <section>
-        <h2 className="font-display text-2xl font-bold mb-2">Quiz</h2>
+        <h2 className="font-display text-2xl font-bold mb-2">{tr("Quiz")}</h2>
         {quizDone ? (
           <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-5 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5" /> You've already passed this quiz.
+            <CheckCircle2 className="h-5 w-5" /> {tr("You've already passed this quiz.")}
           </div>
         ) : (
           <Quiz
@@ -140,23 +137,26 @@ export function LessonShell({ algo, content }: { algo: Algorithm; content: Lesso
 }
 
 export function LockedLesson({ algo, prerequisiteSlug, prerequisiteName }: { algo: Algorithm; prerequisiteSlug: string; prerequisiteName: string }) {
+  const { i18n } = useTranslation();
+  const tr = useTr();
+  const lang = i18n.language as "en" | "ar";
   return (
     <article className="space-y-6">
       <Link to="/algorithms" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> All algorithms
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {tr("All algorithms")}
       </Link>
       <div className="rounded-3xl border-2 border-dashed border-border bg-card/50 p-12 text-center">
         <Lock className="mx-auto h-10 w-10 text-muted-foreground" />
-        <h3 className="mt-4 font-display text-2xl font-bold">{algo.name.en} is locked</h3>
+        <h3 className="mt-4 font-display text-2xl font-bold">{algo.name[lang]} — {tr("is locked")}</h3>
         <p className="mt-2 text-muted-foreground max-w-md mx-auto">
-          Complete <span className="font-semibold text-primary">{prerequisiteName}</span> first to unlock this lesson.
+          {tr("Complete")} <span className="font-semibold text-primary">{prerequisiteName}</span> {tr("first to unlock this lesson.")}
         </p>
         <Link
           to="/algorithms/$slug"
           params={{ slug: prerequisiteSlug }}
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-5 py-2.5 text-sm font-semibold shadow-glow"
         >
-          Open {prerequisiteName}
+          {tr("Open")} {prerequisiteName}
         </Link>
       </div>
     </article>
@@ -164,19 +164,22 @@ export function LockedLesson({ algo, prerequisiteSlug, prerequisiteName }: { alg
 }
 
 export function OutOfSpecLesson({ algo }: { algo: Algorithm }) {
+  const { i18n } = useTranslation();
+  const tr = useTr();
+  const lang = i18n.language as "en" | "ar";
   return (
     <article className="space-y-6">
       <Link to="/algorithms" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> All algorithms
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {tr("All algorithms")}
       </Link>
       <div className="rounded-3xl border-2 border-dashed border-border bg-card/50 p-12 text-center">
         <Sparkles className="mx-auto h-10 w-10 text-primary" />
-        <h3 className="mt-4 font-display text-2xl font-bold">Not in your specialization</h3>
+        <h3 className="mt-4 font-display text-2xl font-bold">{tr("Not in your specialization")}</h3>
         <p className="mt-2 text-muted-foreground max-w-md mx-auto">
-          {algo.name.en} belongs to a different specialization track. Focus on your own track to earn XP and unlock lessons.
+          {algo.name[lang]} — {tr("belongs to a different specialization track. Focus on your own track to earn XP and unlock lessons.")}
         </p>
         <Link to="/algorithms" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-primary text-primary-foreground px-5 py-2.5 text-sm font-semibold shadow-glow">
-          Back to my lessons
+          {tr("Back to my lessons")}
         </Link>
       </div>
     </article>
@@ -184,33 +187,34 @@ export function OutOfSpecLesson({ algo }: { algo: Algorithm }) {
 }
 
 export function ComingSoonLesson({ algo }: { algo: Algorithm }) {
-  // Placeholder lessons cannot be completed — they award no XP and never
-  // unlock the next lesson. The student must wait for the full lesson to ship.
+  const { i18n } = useTranslation();
+  const tr = useTr();
+  const lang = i18n.language as "en" | "ar";
   return (
     <article className="space-y-6">
       <Link to="/algorithms" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> All algorithms
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {tr("All algorithms")}
       </Link>
       <header className="rounded-3xl bg-card border border-border p-6 sm:p-8 shadow-card">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase">
-          <span className="rounded-full bg-muted px-3 py-1 text-primary">{algo.category}</span>
-          <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">Coming soon</span>
+          <span className="rounded-full bg-muted px-3 py-1 text-primary">{tr(algo.category)}</span>
+          <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">{tr("Coming soon")}</span>
         </div>
-        <h1 className="mt-4 font-display text-4xl font-bold gradient-text">{algo.name.en}</h1>
-        <p className="mt-3 text-muted-foreground">{algo.summary.en}</p>
+        <h1 className="mt-4 font-display text-4xl font-bold gradient-text">{algo.name[lang]}</h1>
+        <p className="mt-3 text-muted-foreground">{algo.summary[lang]}</p>
       </header>
       <div className="rounded-3xl border-2 border-dashed border-border bg-card/50 p-8 text-center">
         <Sparkles className="mx-auto h-10 w-10 text-primary" />
-        <h3 className="mt-4 font-display text-xl font-bold">Full interactive lesson coming soon</h3>
+        <h3 className="mt-4 font-display text-xl font-bold">{tr("Full interactive lesson coming soon")}</h3>
         <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">
-          This lesson is still being authored. It cannot be completed, awards no XP, and does not unlock the next lesson in your track yet.
+          {tr("This lesson is still being authored. It cannot be completed, awards no XP, and does not unlock the next lesson in your track yet.")}
         </p>
         <button
           disabled
           aria-disabled="true"
           className="mt-5 inline-flex items-center gap-2 rounded-xl bg-muted text-muted-foreground px-5 py-2.5 text-sm font-semibold cursor-not-allowed"
         >
-          <CheckCircle2 className="h-5 w-5" /> Unavailable — lesson not yet published
+          <CheckCircle2 className="h-5 w-5" /> {tr("Unavailable — lesson not yet published")}
         </button>
       </div>
     </article>

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { tr } from "@/lib/i18n";
 
 export type Specialization = "se" | "ai" | "cs" | "gd";
 export type Role = "admin" | "student" | "guest";
@@ -137,7 +138,7 @@ export const useAppStore = create<State>()(
         } catch (e) {
           console.error("[hydrate] failed", e);
           if (typeof window !== "undefined") {
-            toast.error("Failed to load your progress", { description: e instanceof Error ? e.message : String(e) });
+            toast.error(tr("Failed to load your progress"), { description: e instanceof Error ? e.message : String(e) });
           }
           set({ authLoading: false });
         }

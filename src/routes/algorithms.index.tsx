@@ -7,6 +7,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { ALGORITHMS, type Category, getTrack, lockedBy, findAlgorithm, getSpecCategories } from "@/lib/algorithms";
 import { Search, Lock, Sparkles, CheckCircle2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { useTr } from "@/lib/i18n";
 
 export const Route = createFileRoute("/algorithms/")({
   head: () => ({ meta: [{ title: "Algorithms — AlgoNova" }] }),
@@ -33,7 +34,8 @@ const SPEC_LABELS: Record<string, string> = {
 };
 
 function AlgosIndex() {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const tr = useTr();
   const lang = i18n.language as "en" | "ar";
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<"all" | Category>("all");
@@ -67,18 +69,18 @@ function AlgosIndex() {
   }, [visible, q, cat, allowedCategories]);
 
   const CATEGORIES: { key: "all" | Category; label: string }[] = [
-    { key: "all", label: "All" },
-    ...allowedCategories.map((c) => ({ key: c, label: CATEGORY_LABELS[c] })),
+    { key: "all", label: tr("All") },
+    ...allowedCategories.map((c) => ({ key: c, label: tr(CATEGORY_LABELS[c]) })),
   ];
 
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-display text-4xl font-bold"><span className="gradient-text">Algorithms</span></h1>
+        <h1 className="font-display text-4xl font-bold"><span className="gradient-text">{t("algorithms")}</span></h1>
         <p className="mt-2 text-muted-foreground">
           {isAdmin
-            ? "Admin view — every lesson across all specializations."
-            : "Your specialization track. Complete lessons in order to unlock the next."}
+            ? tr("Admin view — every lesson across all specializations.")
+            : tr("Your specialization track. Complete lessons in order to unlock the next.")}
         </p>
       </div>
 
@@ -88,7 +90,7 @@ function AlgosIndex() {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name, category…"
+            placeholder={tr("Search by name, category…")}
             className="w-full h-11 rounded-2xl bg-card border border-border ps-10 pe-4 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
@@ -105,7 +107,7 @@ function AlgosIndex() {
       </div>
 
       {filtered.length === 0 && (
-        <div className="text-center py-20 text-muted-foreground">No algorithms match your search.</div>
+        <div className="text-center py-20 text-muted-foreground">{tr("No algorithms match your search.")}</div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -113,7 +115,8 @@ function AlgosIndex() {
           const isDone = completed.includes(a.slug);
           const blocker = bypass ? null : lockedBy(a.slug, spec, completed, passed);
           const locked = !!blocker;
-          const prevName = blocker ? findAlgorithm(blocker)?.name.en : null;
+          const prevAlgo = blocker ? findAlgorithm(blocker) : null;
+          const prevName = prevAlgo ? prevAlgo.name[lang] : null;
 
 
           const cardInner = (
@@ -125,12 +128,12 @@ function AlgosIndex() {
               <div className="absolute -top-12 -end-12 h-32 w-32 rounded-full bg-gradient-primary opacity-0 group-hover:opacity-15 blur-2xl transition" />
               <div className="relative flex items-start justify-between gap-3">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                  {a.category}
+                  {tr(a.category)}
                 </div>
                 <div className="flex items-center gap-1.5">
                   {isAdmin && (
                     <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold uppercase">
-                      {SPEC_LABELS[a.specialization]}
+                      {tr(SPEC_LABELS[a.specialization])}
                     </span>
                   )}
                   <DifficultyBadge d={a.difficulty} />
@@ -145,18 +148,18 @@ function AlgosIndex() {
                 <span className="font-semibold text-primary">+{a.xp} XP</span>
                 {isDone ? (
                   <span className="text-emerald-500 font-semibold inline-flex items-center gap-1">
-                    <CheckCircle2 className="h-3 w-3" /> Completed
+                    <CheckCircle2 className="h-3 w-3" /> {tr("Completed")}
                   </span>
                 ) : locked ? (
                   <span className="inline-flex items-center gap-1 text-muted-foreground">
-                    Complete <span className="font-semibold">{prevName}</span> first
+                    {tr("Complete")} <span className="font-semibold">{prevName}</span> {tr("first")}
                   </span>
                 ) : a.hasFullPage ? (
                   <span className="inline-flex items-center gap-1 text-primary font-semibold">
-                    <Sparkles className="h-3 w-3" /> Interactive
+                    <Sparkles className="h-3 w-3" /> {tr("Interactive")}
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">Preview</span>
+                  <span className="text-muted-foreground">{tr("Preview")}</span>
                 )}
               </div>
             </div>
@@ -165,7 +168,7 @@ function AlgosIndex() {
           return (
             <motion.div key={a.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}>
               {locked ? (
-                <div title={`Complete ${prevName} to unlock`}>{cardInner}</div>
+                <div title={`${tr("Complete")} ${prevName} ${tr("first")}`}>{cardInner}</div>
               ) : (
                 <Link to="/algorithms/$slug" params={{ slug: a.slug }}>{cardInner}</Link>
               )}
@@ -178,10 +181,11 @@ function AlgosIndex() {
 }
 
 function DifficultyBadge({ d }: { d: "easy" | "medium" | "hard" }) {
+  const tr = useTr();
   const colors = {
     easy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
     hard: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
   } as const;
-  return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${colors[d]}`}>{d}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${colors[d]}`}>{tr(d)}</span>;
 }

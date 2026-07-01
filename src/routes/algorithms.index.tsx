@@ -181,10 +181,11 @@ function AlgosIndex() {
 }
 
 function DifficultyBadge({ d }: { d: "easy" | "medium" | "hard" }) {
+  const tr = useTr();
   const colors = {
     easy: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     medium: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
     hard: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
   } as const;
-  return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${colors[d]}`}>{d}</span>;
+  return <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase ${colors[d]}`}>{tr(d)}</span>;
 }

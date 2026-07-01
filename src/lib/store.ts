@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { tr } from "@/lib/i18n";
 
 export type Specialization = "se" | "ai" | "cs" | "gd";
 export type Role = "admin" | "student" | "guest";

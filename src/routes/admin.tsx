@@ -26,6 +26,7 @@ type AdminRow = {
 };
 
 function AdminDashboard() {
+  const tr = useTr();
   const [rows, setRows] = useState<AdminRow[]>([]);
   const [loading, setLoading] = useState(true);
 

@@ -42,7 +42,7 @@ function OnboardingPage() {
   async function startScratch() {
     await setLevel("beginner");
     await completeOnboarding();
-    toast.success("Let's begin from Foundations");
+    toast.success(trNH("Let's begin from Foundations"));
     navigate({ to: "/algorithms" });
   }
 

@@ -242,6 +242,7 @@ export const CONTENT_AR: Record<string, string> = {
   "Let's begin from Foundations": "لنبدأ من الأساسيات",
 
   // ── Dashboard ─────────────────────────────────────────────────────────────
+  "Guest": "زائر",
   "Start Learning": "ابدأ التعلّم",
   Start: "ابدأ",
   Continue: "تابع",

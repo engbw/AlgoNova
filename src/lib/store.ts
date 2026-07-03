@@ -180,7 +180,7 @@ export const useAppStore = create<State>()(
 
       loginGuest: () => {
         set({
-          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true, specialization: "se" },
+          user: { id: "guest", name: "Guest", email: "", role: "guest", xp: 0, onboarded: true, specialization: undefined },
           completedLessons: [], passedQuizzes: [], solvedChallenges: [], authLoading: false,
         });
       },

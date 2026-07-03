@@ -90,8 +90,8 @@ function Dashboard() {
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div>
             <p className="text-sm opacity-90">{t("helloName")} 👋</p>
-            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold">{user.name}</h1>
-            {user.specialization && (
+            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold">{isGuest ? tr("Guest") : user.name}</h1>
+            {!isGuest && user.specialization && (
               <p className="mt-2 text-sm opacity-90 capitalize">{t(user.specialization)}</p>
             )}
           </div>

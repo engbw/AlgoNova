@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ArrowRight, Brain, Network, Cpu, Zap } from "lucide-react";
-import welcomeIllustration from "@/assets/welcome-illustration-v2.png.asset.json";
+import welcomeIllustration from "@/assets/algoo-cropped.png.asset.json";
 
 export const Route = createFileRoute("/welcome")({
   head: () => ({
@@ -181,12 +181,12 @@ function WelcomePage() {
           </div>
         </div>
 
-        <div className="relative hidden md:flex items-center justify-center p-8 order-1 md:order-2" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="w-full max-w-2xl h-auto object-contain" />
+        <div className="relative hidden md:flex items-center justify-center p-6 lg:p-10 order-1 md:order-2 bg-[#F3F0FF] dark:bg-primary/10">
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="w-full h-auto max-h-[85vh] object-contain drop-shadow-xl" />
         </div>
 
-        <div className="md:hidden order-1 px-6 py-8 flex justify-center" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="mx-auto w-full max-w-sm h-auto object-contain" />
+        <div className="md:hidden order-1 px-4 py-6 flex justify-center bg-[#F3F0FF] dark:bg-primary/10">
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="mx-auto w-full max-w-md h-auto object-contain drop-shadow-lg" />
         </div>
       </div>
     </div>

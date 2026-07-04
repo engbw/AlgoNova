@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useAppStore, type Specialization } from "@/lib/store";
 import { Code2, Brain, Shield, Gamepad2, Rocket, ClipboardCheck, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
+import { useTr, tr as trNH } from "@/lib/i18n";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [{ title: "Get started — AlgoNova" }] }),
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/onboarding")({
 
 function OnboardingPage() {
   const { t } = useTranslation();
+  const tr = useTr();
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
   const setSpec = useAppStore((s) => s.setSpecialization);
@@ -40,7 +42,7 @@ function OnboardingPage() {
   async function startScratch() {
     await setLevel("beginner");
     await completeOnboarding();
-    toast.success("Let's begin from Foundations");
+    toast.success(trNH("Let's begin from Foundations"));
     navigate({ to: "/algorithms" });
   }
 
@@ -52,15 +54,15 @@ function OnboardingPage() {
     <div className="min-h-screen bg-background bg-gradient-hero">
       <div className="mx-auto max-w-5xl px-4 py-12 sm:py-20">
         <div className="mb-12 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-          <span className={step === 1 ? "text-primary" : ""}>1. Specialization</span>
+          <span className={step === 1 ? "text-primary" : ""}>{tr("1. Specialization")}</span>
           <span>→</span>
-          <span className={step === 2 ? "text-primary" : ""}>2. Path</span>
+          <span className={step === 2 ? "text-primary" : ""}>{tr("2. Path")}</span>
         </div>
 
         {step === 1 && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-4xl sm:text-5xl font-bold gradient-text">{t("specQuestion")}</h1>
-            <p className="mt-3 text-muted-foreground">Pick the track that aligns with your goals — you can dive into others later.</p>
+            <p className="mt-3 text-muted-foreground">{tr("Pick the track that aligns with your goals — you can dive into others later.")}</p>
 
             <div className="mt-10 grid gap-5 sm:grid-cols-2">
               {specs.map(({ id, icon: Icon, titleKey, descKey, tint }) => (
@@ -88,7 +90,7 @@ function OnboardingPage() {
         {step === 2 && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="font-display text-4xl sm:text-5xl font-bold gradient-text">{t("pathQuestion")}</h1>
-            <p className="mt-3 text-muted-foreground">Both paths give you full access — pick what feels right.</p>
+            <p className="mt-3 text-muted-foreground">{tr("Both paths give you full access — pick what feels right.")}</p>
 
             <div className="mt-10 grid gap-6 md:grid-cols-2">
               <PathCard
@@ -114,6 +116,7 @@ function OnboardingPage() {
 }
 
 function PathCard({ icon: Icon, title, desc, onClick, accent }: { icon: any; title: string; desc: string; onClick: () => void; accent: string }) {
+  const tr = useTr();
   return (
     <motion.button onClick={onClick} whileHover={{ scale: 1.02, y: -4 }} whileTap={{ scale: 0.98 }}
       className="group text-start relative overflow-hidden rounded-3xl border-2 border-border bg-card p-8 shadow-card hover:border-primary/60 transition">
@@ -124,7 +127,7 @@ function PathCard({ icon: Icon, title, desc, onClick, accent }: { icon: any; tit
       <h3 className="relative mt-5 font-display text-xl font-bold">{title}</h3>
       <p className="relative mt-2 text-sm text-muted-foreground">{desc}</p>
       <div className="relative mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-        Choose this path <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
+        {tr("Choose this path")} <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition rtl:rotate-180" />
       </div>
     </motion.button>
   );

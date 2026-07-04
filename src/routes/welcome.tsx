@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAppStore } from "@/lib/store";
+import { useTr } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +25,7 @@ type Mode = "intro" | "login" | "register";
 
 function WelcomePage() {
   const { t, i18n } = useTranslation();
+  const tr = useTr();
   const navigate = useNavigate();
   const lang = useAppStore((s) => s.lang);
   const setLang = useAppStore((s) => s.setLang);
@@ -58,10 +60,10 @@ function WelcomePage() {
     const res = await signIn(username, password);
     setSubmitting(false);
     if (!res.ok) {
-      toast.error(res.error || "Login failed");
+      toast.error(res.error || tr("Login failed"));
       return;
     }
-    toast.success("Welcome back!");
+    toast.success(tr("Welcome back!"));
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -70,10 +72,10 @@ function WelcomePage() {
     const res = await signUp(username, password);
     setSubmitting(false);
     if (!res.ok) {
-      toast.error(res.error || "Registration failed");
+      toast.error(res.error || tr("Registration failed"));
       return;
     }
-    toast.success("Account created!");
+    toast.success(tr("Account created!"));
   }
 
   return (
@@ -92,7 +94,7 @@ function WelcomePage() {
               {mode === "intro" && (
                 <motion.div key="intro" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>
                   <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-primary">
-                    <Zap className="h-3 w-3" /> Interactive learning · v1.0
+                    <Zap className="h-3 w-3" /> {tr("Interactive learning · v1.0")}
                   </div>
                   <h1 className="font-display text-4xl sm:text-5xl font-bold leading-tight">
                     <span className="gradient-text">{t("welcome")}</span>
@@ -123,7 +125,7 @@ function WelcomePage() {
                     ].map(({ icon: Icon, label }) => (
                       <div key={label} className="rounded-2xl bg-card/60 border border-border/60 p-3">
                         <Icon className="mx-auto h-5 w-5 text-primary mb-1" />
-                        <div className="text-[11px] font-semibold text-muted-foreground">{label}</div>
+                        <div className="text-[11px] font-semibold text-muted-foreground">{tr(label)}</div>
                       </div>
                     ))}
                   </div>
@@ -135,20 +137,20 @@ function WelcomePage() {
                   <button type="button" onClick={() => setMode("intro")} className="text-sm text-muted-foreground hover:text-primary">← {t("back")}</button>
                   <h2 className="font-display text-3xl font-bold gradient-text">{t("login")}</h2>
                   <div className="space-y-2">
-                    <Label>Username</Label>
-                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="your_username" autoComplete="username" />
+                    <Label>{t("username")}</Label>
+                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder={tr("your_username")} autoComplete="username" />
                   </div>
                   <div className="space-y-2">
                     <Label>{t("password")}</Label>
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
                   </div>
                   <Button type="submit" disabled={submitting} className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
-                    {submitting ? "Signing in…" : t("signIn")}
+                    {submitting ? tr("Signing in…") : t("signIn")}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground">
-                    No account?{" "}
+                    {tr("No account?")}{" "}
                     <button type="button" onClick={() => setMode("register")} className="text-primary font-semibold hover:underline">
-                      Register
+                      {t("register")}
                     </button>
                   </p>
                 </motion.form>
@@ -159,19 +161,19 @@ function WelcomePage() {
                   <button type="button" onClick={() => setMode("intro")} className="text-sm text-muted-foreground hover:text-primary">← {t("back")}</button>
                   <h2 className="font-display text-3xl font-bold gradient-text">{t("register")}</h2>
                   <div className="space-y-2">
-                    <Label>Username</Label>
-                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder="3+ chars, letters/numbers/_" autoComplete="username" minLength={3} />
+                    <Label>{t("username")}</Label>
+                    <Input value={username} onChange={(e) => setUsername(e.target.value)} required placeholder={tr("3+ chars, letters/numbers/_")} autoComplete="username" minLength={3} />
                   </div>
                   <div className="space-y-2">
                     <Label>{t("password")}</Label>
                     <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" />
-                    <p className="text-xs text-muted-foreground">At least 6 characters.</p>
+                    <p className="text-xs text-muted-foreground">{tr("At least 6 characters.")}</p>
                   </div>
                   <Button type="submit" disabled={submitting} className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow font-semibold">
-                    {submitting ? "Creating account…" : t("signUp")}
+                    {submitting ? tr("Creating account…") : t("signUp")}
                   </Button>
                   <p className="text-xs text-center text-muted-foreground">
-                    No email verification required — you'll be signed in immediately.
+                    {tr("No email verification required — you'll be signed in immediately.")}
                   </p>
                 </motion.form>
               )}
@@ -180,11 +182,11 @@ function WelcomePage() {
         </div>
 
         <div className="relative hidden md:flex items-center justify-center p-8 order-1 md:order-2" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt="Student learning algorithms on a laptop" className="w-full max-w-2xl h-auto object-contain" />
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="w-full max-w-2xl h-auto object-contain" />
         </div>
 
         <div className="md:hidden order-1 px-6 py-8 flex justify-center" style={{ backgroundColor: "#F3F0FF" }}>
-          <img src={welcomeIllustration.url} alt="Student learning algorithms on a laptop" className="mx-auto w-full max-w-sm h-auto object-contain" />
+          <img src={welcomeIllustration.url} alt={tr("Student learning algorithms on a laptop")} className="mx-auto w-full max-w-sm h-auto object-contain" />
         </div>
       </div>
     </div>

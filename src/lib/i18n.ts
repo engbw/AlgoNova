@@ -378,12 +378,10 @@ export const CONTENT_AR: Record<string, string> = {
   "Assessments taken": "اختبارات التحديد المُنجزة",
   "Search by name or email…": "ابحث بالاسم أو البريد…",
   Specialization: "التخصّص",
-  All: "الكل",
   "Export CSV": "تصدير CSV",
   Showing: "عرض",
   "No results.": "لا توجد نتائج.",
   Email: "البريد الإلكتروني",
-  Lessons: "الدروس",
   "Last active": "آخر نشاط",
   "Recent activity": "النشاط الأخير",
   "Latest 200 events from all users.": "آخر 200 حدث لجميع المستخدمين.",
@@ -397,9 +395,7 @@ export const CONTENT_AR: Record<string, string> = {
   challenge: "تحدٍّ",
   assessment: "تحديد مستوى",
   Draft: "مسودّة",
-  easy: "سهل",
-  medium: "متوسّط",
-  hard: "صعب",
+
 
 
   // ── Common toasts / errors ────────────────────────────────────────────────
